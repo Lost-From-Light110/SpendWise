@@ -1,17 +1,18 @@
-import { useState } from 'react';
-import {
-  Monitor,
-  Sun,
-  Moon,
-  CheckCircle2,
-  Loader2,
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Monitor, Sun, Moon, Loader2, Plus, Trash2, Tag } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import {
+  getCategories,
+  addCustomCategory,
+  deleteCustomCategory,
+} from '../services/transactionService';
 
-export function SettingsPage() {
+export default function SettingsPage() {
   const { preference, systemScheme, setPreference } = useTheme();
   const { user, updateProfile } = useAuth();
+  const { showToast } = useToast();
 
   const [name, setName] = useState(user?.name || '');
   const [preferredCurrency, setPreferredCurrency] = useState(user?.preferredCurrency || 'INR');
@@ -20,7 +21,25 @@ export function SettingsPage() {
     Boolean(user?.aiPrivacyConsent?.allowTransactionDescriptions)
   );
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState({ type: '', text: '' });
+
+  // Custom categories state
+  const [customCategories, setCustomCategories] = useState({ expense: [], income: [] });
+  const [newCatType, setNewCatType] = useState('expense');
+  const [newCatName, setNewCatName] = useState('');
+  const [addingCat, setAddingCat] = useState(false);
+
+  const loadCategories = useCallback(async () => {
+    try {
+      const res = await getCategories();
+      setCustomCategories(res.data?.custom || { expense: [], income: [] });
+    } catch {
+      // ignore initial load error
+    }
+  }, []);
+
+  useEffect(() => {
+    loadCategories();
+  }, [loadCategories]);
 
   const themeOptions = [
     {
@@ -35,7 +54,6 @@ export function SettingsPage() {
   async function handleSaveProfile(e) {
     e.preventDefault();
     setSaving(true);
-    setStatus({ type: '', text: '' });
     try {
       await updateProfile({
         name: name.trim(),
@@ -45,14 +63,41 @@ export function SettingsPage() {
           allowTransactionDescriptions: allowDescriptions,
         },
       });
-      setStatus({ type: 'success', text: 'Preferences saved.' });
+      showToast('Profile and preferences saved.');
     } catch (err) {
-      setStatus({
-        type: 'error',
-        text: err.response?.data?.message || 'Failed to update preferences.',
-      });
+      showToast(err.response?.data?.message || 'Failed to update preferences.', 'error');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleAddCategory(e) {
+    e.preventDefault();
+    const trimmed = newCatName.trim();
+    if (trimmed.length < 2) {
+      showToast('Category name must be at least 2 characters.', 'error');
+      return;
+    }
+    setAddingCat(true);
+    try {
+      const res = await addCustomCategory({ type: newCatType, name: trimmed });
+      setCustomCategories(res.data?.custom || { expense: [], income: [] });
+      setNewCatName('');
+      showToast(`Added custom ${newCatType} category "${trimmed}".`);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not add category.', 'error');
+    } finally {
+      setAddingCat(false);
+    }
+  }
+
+  async function handleRemoveCategory(type, catName) {
+    try {
+      const res = await deleteCustomCategory({ type, name: catName });
+      setCustomCategories(res.data?.custom || { expense: [], income: [] });
+      showToast(`Removed custom category "${catName}".`, 'info');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not remove category.', 'error');
     }
   }
 
@@ -91,7 +136,7 @@ export function SettingsPage() {
       {/* Profile, Currency & AI Privacy */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          Profile &amp; Preferences
+          Profile, Currency &amp; Privacy
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Manage your display name, default currency, timezone, and AI privacy consent.
@@ -176,30 +221,92 @@ export function SettingsPage() {
             </span>
           </label>
 
-          <div className="flex items-center gap-3 pt-1">
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-            >
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>{saving ? 'Saving...' : 'Save Preferences'}</span>
-            </button>
-
-            {status.text && (
-              <span
-                className={`inline-flex items-center gap-1.5 text-sm font-medium ${
-                  status.type === 'success'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-rose-600 dark:text-rose-400'
-                }`}
-              >
-                {status.type === 'success' && <CheckCircle2 className="h-4 w-4" />}
-                {status.text}
-              </span>
-            )}
-          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          >
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            <span>{saving ? 'Saving...' : 'Save Preferences'}</span>
+          </button>
         </form>
+      </section>
+
+      {/* Custom Categories Manager */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <Tag className="h-4.5 w-4.5 text-emerald-500" />
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            Custom Categories
+          </h2>
+        </div>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Add personal expense or income categories alongside SpendWise&apos;s predefined list.
+        </p>
+
+        <form onSubmit={handleAddCategory} className="mt-4 flex flex-wrap items-center gap-2.5">
+          <select
+            aria-label="Category type"
+            value={newCatType}
+            onChange={(e) => setNewCatType(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          >
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+          <input
+            type="text"
+            value={newCatName}
+            onChange={(e) => setNewCatName(e.target.value)}
+            placeholder="New category name (e.g. Pet Care)"
+            className="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          />
+          <button
+            type="submit"
+            disabled={addingCat}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add</span>
+          </button>
+        </form>
+
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {['expense', 'income'].map((type) => (
+            <div
+              key={type}
+              className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40"
+            >
+              <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                Custom {type} Categories
+              </h3>
+              {customCategories[type]?.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  No custom {type} categories added yet.
+                </p>
+              ) : (
+                <ul className="mt-2.5 flex flex-wrap gap-2">
+                  {customCategories[type].map((cat) => (
+                    <li
+                      key={cat}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700"
+                    >
+                      <span>{cat}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCategory(type, cat)}
+                        className="text-slate-400 hover:text-rose-500"
+                        aria-label={`Remove ${cat}`}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );

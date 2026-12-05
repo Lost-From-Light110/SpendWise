@@ -113,7 +113,31 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+      <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="font-semibold text-slate-800 dark:text-slate-200">
+              Demo Account (Sample Data)
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              demo@spendwise.app · DemoPass123
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setEmail('demo@spendwise.app');
+              setPassword('DemoPass123');
+              setError('');
+            }}
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Use Demo
+          </button>
+        </div>
+      </div>
+
+      <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">
         Don&apos;t have an account?{' '}
         <Link
           to="/register"
