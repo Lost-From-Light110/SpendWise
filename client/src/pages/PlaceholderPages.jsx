@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   BarChart3,
-  Sparkles,
   Monitor,
   Sun,
   Moon,
@@ -24,23 +23,6 @@ export function ReportsPage() {
         'Category breakdown & comparisons',
         'Interactive Recharts visualisations',
         'CSV & PDF report exports',
-      ]}
-    />
-  );
-}
-
-export function AIInsightsPage() {
-  return (
-    <MilestonePlaceholder
-      icon={Sparkles}
-      milestone="Milestone 8"
-      title="AI Financial Insights"
-      description="Receive privacy-first spending summaries, anomaly detection, and ask natural-language questions about your recorded finances powered by Gemini."
-      features={[
-        'Monthly AI financial summaries',
-        'Spending pattern & anomaly detection',
-        'Natural-language finance assistant',
-        'Privacy controls & rule-based fallback',
       ]}
     />
   );

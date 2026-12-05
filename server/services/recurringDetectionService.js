@@ -20,24 +20,45 @@ function classifyIntervalDays(avgDays) {
   return null;
 }
 
-function advanceDate(lastDate, frequency) {
+export function addMonthsClamped(date, monthsToAdd) {
+  const d = new Date(date);
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth();
+  const day = d.getUTCDate();
+
+  const totalMonths = year * 12 + month + monthsToAdd;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonth = ((totalMonths % 12) + 12) % 12;
+  const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(day, lastDayOfTargetMonth);
+
+  return new Date(
+    Date.UTC(
+      targetYear,
+      targetMonth,
+      clampedDay,
+      d.getUTCHours(),
+      d.getUTCMinutes(),
+      d.getUTCSeconds(),
+      d.getUTCMilliseconds()
+    )
+  );
+}
+
+export function advanceDate(lastDate, frequency) {
   const next = new Date(lastDate);
   switch (frequency) {
     case 'weekly':
       next.setUTCDate(next.getUTCDate() + 7);
-      break;
+      return next;
     case 'quarterly':
-      next.setUTCMonth(next.getUTCMonth() + 3);
-      break;
+      return addMonthsClamped(next, 3);
     case 'yearly':
-      next.setUTCFullYear(next.getUTCFullYear() + 1);
-      break;
+      return addMonthsClamped(next, 12);
     case 'monthly':
     default:
-      next.setUTCMonth(next.getUTCMonth() + 1);
-      break;
+      return addMonthsClamped(next, 1);
   }
-  return next;
 }
 
 /**

@@ -6,6 +6,7 @@ import { connectDB, disconnectDB } from '../config/db.js';
 import User from '../models/User.js';
 import Transaction from '../models/Transaction.js';
 import RecurringExpense from '../models/RecurringExpense.js';
+import { advanceDate } from '../services/recurringDetectionService.js';
 
 const prefix = `rec_${Date.now()}`;
 const emailA = `${prefix}_a@spendwise.test`;
@@ -153,5 +154,27 @@ describe('Milestone 7: Recurring Expenses & Pattern Detection', () => {
     assert.equal(afterList.body.data.detectedCandidates.length, 0);
     const txCountAfter = await Transaction.countDocuments({ userId: userAId });
     assert.equal(txCountAfter, txCountBefore);
+  });
+
+  it('clamps month-end dates safely when advancing monthly, quarterly, or yearly schedules', () => {
+    // Jan 31 + 1 month -> Feb 28 (non-leap) / Feb 29 (leap year 2028), never March
+    assert.equal(
+      advanceDate(new Date('2026-01-31T12:00:00Z'), 'monthly').toISOString().slice(0, 10),
+      '2026-02-28'
+    );
+    assert.equal(
+      advanceDate(new Date('2028-01-31T12:00:00Z'), 'monthly').toISOString().slice(0, 10),
+      '2028-02-29'
+    );
+    // Nov 30 + 3 months -> Feb 28
+    assert.equal(
+      advanceDate(new Date('2026-11-30T12:00:00Z'), 'quarterly').toISOString().slice(0, 10),
+      '2027-02-28'
+    );
+    // Leap day + 1 year -> Feb 28
+    assert.equal(
+      advanceDate(new Date('2028-02-29T12:00:00Z'), 'yearly').toISOString().slice(0, 10),
+      '2029-02-28'
+    );
   });
 });

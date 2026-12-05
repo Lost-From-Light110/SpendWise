@@ -63,6 +63,6 @@ The web app runs on `http://localhost:5173` and proxies `/api` requests to the b
 - [x] **Milestone 5: CSV Import and Categorisation** — In-memory CSV upload & content validation, flexible column mapping, multi-format date parsing, duplicate detection, extensible rule-based categorisation, opt-in Gemini AI categorisation with graceful fallback, interactive CSV import wizard, and automated import & AI fallback tests.
 - [x] **Milestone 6: Budgets and Savings Goals** — Monthly category budget CRUD (`/api/budgets`) with duplicate prevention, live transaction spending aggregation, configurable warning thresholds & in-app alerts, Savings Goals CRUD (`/api/goals`) with manual progress updates & completion tracking, and automated tests.
 - [x] **Milestone 7: Recurring Expenses** — Recurring expense CRUD (`/api/recurring`), weekly/monthly/quarterly/yearly schedules, estimated monthly/yearly totals, automatic recurring pattern detection from transaction history with user confirmation, and automated tests.
-- [ ] **Milestone 8: AI Integration**
+- [x] **Milestone 8: AI Integration** — Provider-independent Gemini AI service (`@google/genai` Interactions API with `store: false`), `/api/ai/categorize`, `/api/ai/insights`, `/api/ai/insights/history`, and `/api/ai/ask`, backend-authoritative financial context, anomaly detection, natural-language Q&A assistant, privacy & disclaimer controls, rule-based fallback, and automated AI/fallback tests.
 - [ ] **Milestone 9: Reports and Analytics**
 - [ ] **Milestone 10: Final Polish and Testing**
