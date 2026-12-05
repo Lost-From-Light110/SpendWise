@@ -113,9 +113,12 @@ MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/spendwise?
 JWT_SECRET=replace-with-a-long-random-secret-key
 GEMINI_API_KEY=your-gemini-api-key
 GEMINI_MODEL=gemini-4-hydrogen
+GOOGLE_CLIENT_ID=your-google-oauth-web-client-id
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```
+
+For Google Sign-In on the frontend, also set `VITE_GOOGLE_CLIENT_ID` (same Client ID — never the Client Secret) in `client/.env`.
 
 > Never commit `.env` files to GitHub. `.gitignore` excludes all `.env` files automatically.
 
@@ -153,6 +156,7 @@ npm run build
 | Health | `GET /api/health` | API uptime, environment, and MongoDB connection state |
 | Auth | `POST /api/auth/register` | Register account & set `HttpOnly` JWT cookie |
 | Auth | `POST /api/auth/login` | Authenticate & set `HttpOnly` JWT cookie |
+| Auth | `POST /api/auth/google` | Verify Google ID token & set `HttpOnly` JWT cookie |
 | Auth | `POST /api/auth/logout` | Clear auth cookie |
 | Auth | `GET /api/auth/me` | Return current authenticated user |
 | Auth | `PATCH /api/auth/profile` | Update name, currency, timezone, privacy & thresholds |

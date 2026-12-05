@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
@@ -112,6 +113,12 @@ export default function LoginPage() {
           <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
         </button>
       </form>
+
+      <GoogleAuthButton
+        text="continue_with"
+        onSuccess={() => navigate(from, { replace: true })}
+        onError={(msg) => setError(msg)}
+      />
 
       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
         <div className="flex items-center justify-between gap-2">

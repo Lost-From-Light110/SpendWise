@@ -8,6 +8,8 @@ import Transaction from '../models/Transaction.js';
 import Budget from '../models/Budget.js';
 import SavingsGoal from '../models/SavingsGoal.js';
 import RecurringExpense from '../models/RecurringExpense.js';
+import { setGoogleTokenVerifier } from '../services/googleAuthService.js';
+import { AppError } from '../utils/AppError.js';
 
 const testPrefix = `test_${Date.now()}`;
 const userAEmail = `${testPrefix}_a@spendwise.test`;
@@ -212,5 +214,70 @@ describe('Milestone 2: Authentication, Models & User Data Isolation', () => {
     assert.equal(bBudgets.length, 0);
     assert.equal(bGoals.length, 0);
     assert.equal(bRecurring.length, 0);
+  });
+
+  it('supports Google Sign-In, account linking, invalid token rejection, and Google-only password guard', async () => {
+    const googleEmail = `${testPrefix}_google@spendwise.test`;
+    const googleSub = `google-sub-${Date.now()}`;
+
+    setGoogleTokenVerifier(async (token) => {
+      if (token === 'valid-new-google-token') {
+        return {
+          googleId: googleSub,
+          email: googleEmail,
+          name: 'Google User',
+          avatarUrl: 'https://example.com/avatar.png',
+        };
+      }
+      if (token === 'valid-link-existing-token') {
+        return {
+          googleId: `${googleSub}-linked`,
+          email: userAEmail,
+          name: 'Test User A',
+          avatarUrl: 'https://example.com/a.png',
+        };
+      }
+      throw new AppError('Invalid or expired Google sign-in token.', 401);
+    });
+
+    try {
+      // 1. Invalid Google token -> 401
+      const badRes = await request(app)
+        .post('/api/auth/google')
+        .send({ credential: 'invalid-google-token-value' });
+      assert.equal(badRes.status, 401);
+
+      // 2. New Google user -> creates account + sets HttpOnly cookie
+      const agentG = request.agent(app);
+      const newRes = await agentG
+        .post('/api/auth/google')
+        .send({ credential: 'valid-new-google-token' });
+      assert.equal(newRes.status, 200);
+      assert.equal(newRes.body.data.user.email, googleEmail);
+      assert.equal(newRes.body.data.user.authProvider, 'google');
+      assert.equal(newRes.body.data.user.passwordHash, undefined);
+      createdUserIds.push(newRes.body.data.user._id);
+
+      const meRes = await agentG.get('/api/auth/me');
+      assert.equal(meRes.status, 200);
+      assert.equal(meRes.body.data.user.email, googleEmail);
+
+      // 3. Google-only user attempting password login -> clean 401 (no bcrypt crash)
+      const pwRes = await request(app).post('/api/auth/login').send({
+        email: googleEmail,
+        password: 'SomePassword123',
+      });
+      assert.equal(pwRes.status, 401);
+
+      // 4. Existing local user signing in with Google -> links account without duplicate
+      const linkRes = await request(app)
+        .post('/api/auth/google')
+        .send({ credential: 'valid-link-existing-token' });
+      assert.equal(linkRes.status, 200);
+      assert.equal(linkRes.body.data.user._id, createdUserIds[0]);
+      assert.equal(linkRes.body.data.user.googleId, `${googleSub}-linked`);
+    } finally {
+      setGoogleTokenVerifier(null);
+    }
   });
 });

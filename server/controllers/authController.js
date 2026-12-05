@@ -5,8 +5,10 @@ import { signAuthToken, setAuthCookie, clearAuthCookie } from '../utils/jwt.js';
 import {
   registerSchema,
   loginSchema,
+  googleAuthSchema,
   updateProfileSchema,
 } from '../validators/authValidator.js';
+import { verifyGoogleIdToken } from '../services/googleAuthService.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -47,8 +49,11 @@ export async function login(req, res, next) {
     const parsed = loginSchema.parse(req.body);
 
     const user = await User.findOne({ email: parsed.email }).select('+passwordHash');
-    if (!user) {
-      throw new AppError('Invalid email or password.', 401);
+    if (!user || !user.passwordHash) {
+      throw new AppError(
+        'Invalid email or password. If you signed up with Google, please use Continue with Google.',
+        401
+      );
     }
 
     const passwordMatches = await bcrypt.compare(parsed.password, user.passwordHash);
@@ -62,6 +67,53 @@ export async function login(req, res, next) {
     res.status(200).json({
       success: true,
       message: 'Logged in successfully.',
+      data: {
+        user: user.toJSON(),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function googleLogin(req, res, next) {
+  try {
+    const parsed = googleAuthSchema.parse(req.body);
+    const profile = await verifyGoogleIdToken(parsed.credential);
+
+    let user = await User.findOne({
+      $or: [{ googleId: profile.googleId }, { email: profile.email }],
+    });
+
+    if (user) {
+      let dirty = false;
+      if (!user.googleId) {
+        user.googleId = profile.googleId;
+        dirty = true;
+      }
+      if (!user.avatarUrl && profile.avatarUrl) {
+        user.avatarUrl = profile.avatarUrl;
+        dirty = true;
+      }
+      if (dirty) {
+        await user.save();
+      }
+    } else {
+      user = await User.create({
+        name: profile.name,
+        email: profile.email,
+        authProvider: 'google',
+        googleId: profile.googleId,
+        avatarUrl: profile.avatarUrl,
+      });
+    }
+
+    const token = signAuthToken(user._id);
+    setAuthCookie(res, token);
+
+    res.status(200).json({
+      success: true,
+      message: 'Signed in with Google successfully.',
       data: {
         user: user.toJSON(),
       },

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import {
   getCurrentUser,
   loginUser,
+  loginWithGoogleCredential,
   logoutUser,
   registerUser,
   updateUserProfile,
@@ -40,6 +41,12 @@ export function AuthProvider({ children }) {
     return response;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const response = await loginWithGoogleCredential(credential);
+    setUser(response.data?.user || null);
+    return response;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await logoutUser();
@@ -63,11 +70,12 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       register,
       login,
+      loginWithGoogle,
       logout,
       updateProfile,
       refreshUser,
     }),
-    [user, loading, register, login, logout, updateProfile, refreshUser]
+    [user, loading, register, login, loginWithGoogle, logout, updateProfile, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

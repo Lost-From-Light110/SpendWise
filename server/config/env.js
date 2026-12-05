@@ -8,6 +8,7 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: process.env.NODE_ENV === 'production',

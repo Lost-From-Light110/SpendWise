@@ -37,6 +37,15 @@ export const loginSchema = z.object({
     .min(1, 'Password is required'),
 });
 
+export const googleAuthSchema = z
+  .object({
+    credential: z
+      .string({ required_error: 'Google credential token is required' })
+      .trim()
+      .min(10, 'Invalid Google credential token'),
+  })
+  .strict();
+
 export const updateProfileSchema = z
   .object({
     name: z.string().trim().min(2).max(80).optional(),

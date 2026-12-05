@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 import { useAuth } from '../context/AuthContext';
 
 export default function RegisterPage() {
@@ -209,6 +210,12 @@ export default function RegisterPage() {
           <span>{submitting ? 'Creating account...' : 'Create account'}</span>
         </button>
       </form>
+
+      <GoogleAuthButton
+        text="signup_with"
+        onSuccess={() => navigate('/', { replace: true })}
+        onError={(msg) => setError(msg)}
+      />
 
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         Already have an account?{' '}

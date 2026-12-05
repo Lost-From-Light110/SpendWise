@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import {
   register,
   login,
+  googleLogin,
   logout,
   getMe,
   updateProfile,
@@ -24,6 +25,7 @@ const authLimiter = rateLimit({
 
 router.post('/register', authLimiter, register);
 router.post('/login', authLimiter, login);
+router.post('/google', authLimiter, googleLogin);
 router.post('/logout', logout);
 router.get('/me', requireAuth, getMe);
 router.patch('/profile', requireAuth, updateProfile);

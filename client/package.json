@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@react-oauth/google": "^0.13.5",
     "axios": "^1.8.4",
     "lucide-react": "^0.487.0",
     "react": "^19.1.0",

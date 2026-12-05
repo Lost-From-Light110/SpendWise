@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
@@ -15,8 +16,10 @@ import AIInsightsPage from './pages/AIInsightsPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
 export default function App() {
-  return (
+  const appTree = (
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
@@ -47,4 +50,10 @@ export default function App() {
       </ToastProvider>
     </ThemeProvider>
   );
+
+  if (!GOOGLE_CLIENT_ID) {
+    return appTree;
+  }
+
+  return <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>{appTree}</GoogleOAuthProvider>;
 }
