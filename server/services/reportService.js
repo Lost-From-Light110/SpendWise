@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit';
 import Transaction from '../models/Transaction.js';
+import Budget from '../models/Budget.js';
 import {
   resolvePeriodRange,
   getDashboardSummaryData,
@@ -18,17 +19,121 @@ function formatMoney(amountMinor, currency = 'INR') {
 }
 
 /**
- * Escapes a CSV cell per RFC-4180 and neutralizes spreadsheet formula injection.
+ * Escapes a CSV cell per RFC-4180 and neutralizes spreadsheet formula injection
+ * (including formulas preceded by leading whitespace/tabs).
  */
 export function escapeCsvCell(value) {
   let str = value === null || value === undefined ? '' : String(value);
-  if (/^[=+\-@\t\r]/.test(str)) {
+  if (/^[\s]*[=+\-@]/.test(str) || /^[\t\r]/.test(str)) {
     str = `'${str}`;
   }
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
+}
+
+/**
+ * Computes full budget performance across ALL budgets in every (year, month) spanned by `range`.
+ * Unlike the compact dashboard widget, no 4-item cap is applied.
+ */
+async function getPeriodBudgetPerformance(userId, currency, range) {
+  const monthPairs = [];
+  const cursor = new Date(
+    Date.UTC(range.startDate.getUTCFullYear(), range.startDate.getUTCMonth(), 1)
+  );
+  const endMonth = new Date(
+    Date.UTC(range.endDate.getUTCFullYear(), range.endDate.getUTCMonth(), 1)
+  );
+
+  while (cursor <= endMonth) {
+    monthPairs.push({
+      year: cursor.getUTCFullYear(),
+      month: cursor.getUTCMonth() + 1,
+    });
+    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+  }
+
+  if (monthPairs.length === 0) {
+    return {
+      budgetCount: 0,
+      totalBudgetMinor: 0,
+      totalSpentOnBudgetedMinor: 0,
+      overallPercentage: 0,
+      items: [],
+    };
+  }
+
+  const [budgets, spendingAgg] = await Promise.all([
+    Budget.find({ userId, currency, $or: monthPairs }).lean(),
+    Transaction.aggregate([
+      {
+        $match: {
+          userId,
+          currency,
+          type: 'expense',
+          transactionDate: { $gte: range.startDate, $lte: range.endDate },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            category: '$category',
+            year: { $year: '$transactionDate' },
+            month: { $month: '$transactionDate' },
+          },
+          spentMinor: { $sum: '$amountMinor' },
+        },
+      },
+    ]),
+  ]);
+
+  const spentByKey = new Map(
+    spendingAgg.map((r) => [`${r._id.category}|${r._id.year}|${r._id.month}`, r.spentMinor])
+  );
+
+  // Aggregate allocated & spent per category across all matching budgeted months in the period
+  const byCategory = new Map();
+  for (const b of budgets) {
+    const key = `${b.category}|${b.year}|${b.month}`;
+    const spent = spentByKey.get(key) || 0;
+    const entry = byCategory.get(b.category) || {
+      _id: `${b.category}-${range.key}`,
+      category: b.category,
+      monthlyLimitMinor: 0,
+      spentMinor: 0,
+      monthsCovered: 0,
+    };
+    entry.monthlyLimitMinor += b.monthlyLimitMinor;
+    entry.spentMinor += spent;
+    entry.monthsCovered += 1;
+    byCategory.set(b.category, entry);
+  }
+
+  const items = Array.from(byCategory.values())
+    .map((entry) => ({
+      ...entry,
+      remainingMinor: entry.monthlyLimitMinor - entry.spentMinor,
+      percentage:
+        entry.monthlyLimitMinor > 0
+          ? Number(((entry.spentMinor / entry.monthlyLimitMinor) * 100).toFixed(1))
+          : 0,
+    }))
+    .sort((a, b) => b.percentage - a.percentage);
+
+  const totalBudgetMinor = items.reduce((s, b) => s + b.monthlyLimitMinor, 0);
+  const totalSpentOnBudgetedMinor = items.reduce((s, b) => s + b.spentMinor, 0);
+
+  return {
+    budgetCount: items.length,
+    totalBudgetMinor,
+    totalSpentOnBudgetedMinor,
+    overallPercentage:
+      totalBudgetMinor > 0
+        ? Number(((totalSpentOnBudgetedMinor / totalBudgetMinor) * 100).toFixed(1))
+        : 0,
+    items,
+  };
 }
 
 export async function getMonthlyReportData(userId, currency, range) {
@@ -57,7 +162,7 @@ export async function getMonthlyReportData(userId, currency, range) {
 }
 
 export async function getCategoriesReportData(userId, currency, range) {
-  const [expenseBreakdown, incomeAgg, summary] = await Promise.all([
+  const [expenseBreakdown, incomeAgg, summary, budgetPerformance] = await Promise.all([
     getCategoryBreakdownData(userId, currency, range.startDate, range.endDate),
     Transaction.aggregate([
       {
@@ -78,6 +183,7 @@ export async function getCategoriesReportData(userId, currency, range) {
       { $sort: { amountMinor: -1 } },
     ]),
     getDashboardSummaryData(userId, currency, range),
+    getPeriodBudgetPerformance(userId, currency, range),
   ]);
 
   const totalIncomeMinor = incomeAgg.reduce((s, r) => s + r.amountMinor, 0);
@@ -97,7 +203,7 @@ export async function getCategoriesReportData(userId, currency, range) {
     totalIncomeMinor,
     expenseCategories: expenseBreakdown.categories,
     incomeCategories,
-    budgetPerformance: summary.budgetUtilisation,
+    budgetPerformance,
     recurringSummary: summary.recurringSummary,
   };
 }

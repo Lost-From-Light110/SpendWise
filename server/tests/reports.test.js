@@ -86,9 +86,12 @@ describe('Milestone 9: Reports, Analytics & CSV/PDF Exports', () => {
     await disconnectDB();
   });
 
-  it('neutralizes CSV formula injection and escapes quotes/commas properly', () => {
+  it('neutralizes CSV formula injection (including leading whitespace) and escapes quotes/commas properly', () => {
     assert.equal(escapeCsvCell('=SUM(A1:A2)'), "'=SUM(A1:A2)");
     assert.equal(escapeCsvCell('+1234'), "'+1234");
+    assert.equal(escapeCsvCell('  =SUM(A1:A2)'), "'  =SUM(A1:A2)");
+    assert.equal(escapeCsvCell(' -100'), "' -100");
+    assert.equal(escapeCsvCell(' @cmd'), "' @cmd");
     assert.equal(escapeCsvCell('Food, "Dining"'), '"Food, ""Dining"""');
   });
 
@@ -111,6 +114,32 @@ describe('Milestone 9: Reports, Analytics & CSV/PDF Exports', () => {
     const cmpRes = await agent.get('/api/reports/comparison?period=current_month');
     assert.equal(cmpRes.status, 200);
     assert.equal(cmpRes.body.data.deltas.expenseChangePct, 50);
+
+    // Create 5 budgets in previous month — report must return ALL 5 (no 4-item dashboard cap)
+    const prevDate = new Date(Date.UTC(curY, curM - 1, 1));
+    const prevYear = prevDate.getUTCFullYear();
+    const prevMonth = prevDate.getUTCMonth() + 1;
+    const prevCats = ['Food & Dining', 'Groceries', 'Transportation', 'Shopping', 'Utilities'];
+    await Budget.insertMany(
+      prevCats.map((cat) => ({
+        userId,
+        category: cat,
+        monthlyLimitMinor: 400000,
+        currency: 'INR',
+        month: prevMonth,
+        year: prevYear,
+      }))
+    );
+
+    const prevCatRes = await agent.get('/api/reports/categories?period=previous_month');
+    assert.equal(prevCatRes.status, 200);
+    assert.equal(prevCatRes.body.data.budgetPerformance.budgetCount, 5);
+    assert.equal(prevCatRes.body.data.budgetPerformance.items.length, 5);
+    const prevFoodBudget = prevCatRes.body.data.budgetPerformance.items.find(
+      (b) => b.category === 'Food & Dining'
+    );
+    assert.equal(prevFoodBudget.spentMinor, 200000);
+    assert.equal(prevFoodBudget.percentage, 50);
   });
 
   it('exports transactions CSV, summary CSV, and valid PDF report', async () => {
