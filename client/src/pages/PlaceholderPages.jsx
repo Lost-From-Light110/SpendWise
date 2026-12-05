@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ArrowLeftRight,
   PieChart,
   Target,
   Repeat,
@@ -15,25 +14,6 @@ import {
 import MilestonePlaceholder from '../components/MilestonePlaceholder';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-
-export function TransactionsPage() {
-  return (
-    <MilestonePlaceholder
-      icon={ArrowLeftRight}
-      milestone="Milestones 3 & 5"
-      title="Transactions & CSV Import"
-      description="Record, search, filter, sort, and manage all income and expense transactions, or bulk-import bank statements via CSV with automatic categorisation."
-      features={[
-        'Add, edit, and delete transactions',
-        'Predefined & custom categories',
-        'Search, filters, sorting & pagination',
-        'CSV bank statement column mapping',
-        'Duplicate detection & validation',
-        'Rule-based + opt-in AI categorisation',
-      ]}
-    />
-  );
-}
 
 export function BudgetsPage() {
   return (

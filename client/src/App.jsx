@@ -6,8 +6,8 @@ import AppLayout from './layouts/AppLayout';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import OverviewPage from './pages/OverviewPage';
+import TransactionsPage from './pages/TransactionsPage';
 import {
-  TransactionsPage,
   BudgetsPage,
   SavingsGoalsPage,
   RecurringExpensesPage,
