@@ -17,6 +17,99 @@ function formatMoneyForPrompt(amountMinor, currency = 'INR') {
 }
 
 /**
+ * Collects all authoritative currency amounts (major units) and percentages from the DB snapshot
+ * so free-text LLM claims can be deterministically verified against real backend numbers.
+ */
+function collectVerifiedNumbers(ctx) {
+  const amounts = new Set([0]);
+  const percentages = new Set([0]);
+
+  const addMinor = (minor) => {
+    if (!Number.isFinite(minor)) return;
+    const major = Math.abs(minor) / 100;
+    amounts.add(major);
+    amounts.add(Math.round(major));
+  };
+
+  const addPct = (pct) => {
+    if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) return;
+    const abs = Math.abs(Number(pct));
+    percentages.add(abs);
+    percentages.add(Math.round(abs));
+  };
+
+  addMinor(ctx.totals.totalIncomeMinor);
+  addMinor(ctx.totals.totalExpenseMinor);
+  addMinor(ctx.totals.netSavingsMinor);
+  addMinor(ctx.previousTotals.totalIncomeMinor);
+  addMinor(ctx.previousTotals.totalExpenseMinor);
+  addMinor(ctx.previousTotals.netSavingsMinor);
+  addMinor(ctx.avgMonthlySavingsMinor);
+  addMinor(ctx.recurringSummary.estimatedMonthlyMinor);
+  addMinor(ctx.budgetUtilisation.totalBudgetMinor);
+  addMinor(ctx.budgetUtilisation.totalSpentOnBudgetedMinor);
+  addMinor(ctx.savingsOverview.totalTargetMinor);
+  addMinor(ctx.savingsOverview.totalSavedMinor);
+
+  addPct(ctx.totals.savingsRate);
+  addPct(ctx.expenseChangePct);
+  addPct(ctx.budgetUtilisation.overallPercentage);
+  addPct(ctx.savingsOverview.overallPercentage);
+
+  for (const c of ctx.categoryComparisons) {
+    addMinor(c.amountMinor);
+    addMinor(c.previousAmountMinor);
+    addPct(c.percentageOfSpending);
+    addPct(c.changePercentage);
+  }
+
+  for (const b of ctx.budgetUtilisation.items) {
+    addMinor(b.monthlyLimitMinor);
+    addMinor(b.spentMinor);
+    addMinor(b.remainingMinor);
+    addPct(b.percentage);
+  }
+
+  for (const r of ctx.recurringSummary.upcoming) {
+    addMinor(r.amountMinor);
+  }
+
+  return {
+    amounts: Array.from(amounts),
+    percentages: Array.from(percentages),
+  };
+}
+
+/**
+ * Verifies that every currency amount and percentage mentioned in free-text LLM output
+ * corresponds to an authoritative figure in `ctx`.
+ */
+export function isTextGroundedInContext(text, ctx) {
+  if (!text || typeof text !== 'string') return false;
+  const { amounts, percentages } = collectVerifiedNumbers(ctx);
+
+  // Check currency amounts (e.g. ₹4,500, $500.00, INR 1,00,000)
+  const currencyRegex = /(?:[₹$€£]|(?:INR|USD|EUR|GBP|Rs\.?)\s*)\s*([\d,]+(?:\.\d+)?)/gi;
+  for (const match of text.matchAll(currencyRegex)) {
+    const val = Number(match[1].replace(/,/g, ''));
+    if (!Number.isFinite(val)) return false;
+    const matched = amounts.some((allowed) => Math.abs(allowed - val) <= 1.0);
+    if (!matched) return false;
+  }
+
+  // Check percentages (e.g. 50%, -18.5%, 95.5%)
+  const pctRegex = /([+-]?[\d,]+(?:\.\d+)?)\s*%/g;
+  for (const match of text.matchAll(pctRegex)) {
+    const val = Math.abs(Number(match[1].replace(/,/g, '')));
+    if (!Number.isFinite(val)) return false;
+    const matched = percentages.some((allowed) => Math.abs(allowed - val) <= 0.5);
+    if (!matched) return false;
+  }
+
+  return true;
+}
+
+/**
  * Builds an authoritative, anonymised financial snapshot strictly from MongoDB records.
  * Never includes credentials, account numbers, or raw bank statements.
  */
@@ -281,7 +374,8 @@ export async function generateFinancialInsights(ctx, providerOverride = null) {
       !parsed ||
       typeof parsed.summary !== 'string' ||
       !Array.isArray(parsed.observations) ||
-      !Array.isArray(parsed.recommendations)
+      !Array.isArray(parsed.recommendations) ||
+      !isTextGroundedInContext(parsed.summary, ctx)
     ) {
       return buildRuleBasedInsights(ctx);
     }
@@ -293,28 +387,36 @@ export async function generateFinancialInsights(ctx, providerOverride = null) {
       ctx.budgetUtilisation.items.map((b) => [b.category.toLowerCase(), Math.round(b.percentage)])
     );
 
+    const groundedObservations = parsed.observations
+      .filter((o) => o && typeof o.description === 'string' && isTextGroundedInContext(o.description, ctx))
+      .map((o) => {
+        const cat = String(o.category || 'General').trim();
+        const key = cat.toLowerCase();
+        // Ground changePercentage strictly in backend-calculated figures (never LLM-invented)
+        const verifiedChange = categoryChangeMap.has(key)
+          ? categoryChangeMap.get(key)
+          : budgetPctMap.has(key)
+            ? budgetPctMap.get(key)
+            : 0;
+        return {
+          category: cat,
+          changePercentage: verifiedChange,
+          description: o.description.trim(),
+        };
+      });
+
+    const groundedRecommendations = parsed.recommendations
+      .filter((r) => typeof r === 'string' && r.trim() && isTextGroundedInContext(r, ctx))
+      .map((r) => r.trim());
+
+    if (parsed.observations.length > 0 && groundedObservations.length === 0) {
+      return buildRuleBasedInsights(ctx);
+    }
+
     return {
       summary: parsed.summary.trim(),
-      observations: parsed.observations
-        .filter((o) => o && typeof o.description === 'string')
-        .map((o) => {
-          const cat = String(o.category || 'General').trim();
-          const key = cat.toLowerCase();
-          // Ground changePercentage strictly in backend-calculated figures (never LLM-invented)
-          const verifiedChange = categoryChangeMap.has(key)
-            ? categoryChangeMap.get(key)
-            : budgetPctMap.has(key)
-              ? budgetPctMap.get(key)
-              : 0;
-          return {
-            category: cat,
-            changePercentage: verifiedChange,
-            description: o.description.trim(),
-          };
-        }),
-      recommendations: parsed.recommendations
-        .filter((r) => typeof r === 'string' && r.trim())
-        .map((r) => r.trim()),
+      observations: groundedObservations,
+      recommendations: groundedRecommendations,
       source: 'gemini',
     };
   } catch {
@@ -553,7 +655,12 @@ export async function answerFinanceQuestion(question, ctx, providerOverride = nu
         'You are SpendWise, a helpful personal finance Q&A assistant. Interpret verified numbers accurately and return strictly valid JSON.',
     });
 
-    if (!parsed || typeof parsed.answer !== 'string' || !parsed.answer.trim()) {
+    if (
+      !parsed ||
+      typeof parsed.answer !== 'string' ||
+      !parsed.answer.trim() ||
+      !isTextGroundedInContext(parsed.answer, ctx)
+    ) {
       return buildRuleBasedAnswer(question, ctx);
     }
 

@@ -121,7 +121,43 @@ describe('Milestone 8: AI Insights, NL Q&A & Rule-Based Fallbacks', () => {
     assert.equal(validRes.source, 'gemini');
     assert.equal(validRes.observations[0].changePercentage, 50);
 
-    // 2. Privacy & grounding check on Q&A: recurring titles must NEVER appear in LLM prompt,
+    // 2. Hallucinated free-text numbers in summary or Q&A answer must be rejected -> rule-based fallback
+    const hallucinatingSummaryProvider = {
+      isAvailable: () => true,
+      async generateStructuredJson() {
+        return {
+          summary: 'You spent ₹99,999 this month, which is 77% higher!',
+          observations: [
+            {
+              category: 'Food & Dining',
+              changePercentage: 50,
+              description: 'Food cost ₹88,888 this month.',
+            },
+          ],
+          recommendations: ['Cut spending by ₹50,000.'],
+        };
+      },
+    };
+    const rejectedSummary = await generateFinancialInsights(ctx, hallucinatingSummaryProvider);
+    assert.equal(rejectedSummary.source, 'rule_based');
+
+    const hallucinatingQaProvider = {
+      isAvailable: () => true,
+      async generateStructuredJson() {
+        return {
+          answer: 'You spent ₹12,345 on food this month.',
+        };
+      },
+    };
+    const rejectedQa = await answerFinanceQuestion(
+      'How much did I spend on food?',
+      ctx,
+      hallucinatingQaProvider
+    );
+    assert.equal(rejectedQa.source, 'rule_based');
+    assert.ok(rejectedQa.answer.includes('4,500'));
+
+    // 3. Privacy & grounding check on Q&A: recurring titles must NEVER appear in LLM prompt,
     // and supportingFacts must come strictly from backend DB aggregates
     let capturedPrompt = '';
     const qaSpyProvider = {
