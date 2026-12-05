@@ -4,9 +4,10 @@ import { SUPPORTED_CURRENCIES } from '../models/User.js';
 import { majorToMinor } from '../utils/money.js';
 
 const amountMinorSchema = z
-  .number({ invalid_type_error: 'amountMinor must be an integer' })
-  .int('amountMinor must be an integer')
-  .min(0, 'Amount cannot be negative');
+  .number({ invalid_type_error: 'amountMinor must be a safe integer' })
+  .int('amountMinor must be a safe integer')
+  .min(0, 'Amount cannot be negative')
+  .refine(Number.isSafeInteger, 'amountMinor must be a safe integer');
 
 const amountMajorSchema = z.union([z.string(), z.number()]).transform((val, ctx) => {
   try {

@@ -22,8 +22,8 @@ const recurringExpenseSchema = new mongoose.Schema(
       required: [true, 'Amount is required'],
       min: [1, 'Amount must be greater than zero'],
       validate: {
-        validator: Number.isInteger,
-        message: 'Amount must be stored as integer minor units',
+        validator: Number.isSafeInteger,
+        message: 'Amount must be stored as safe integer minor units',
       },
     },
     currency: {

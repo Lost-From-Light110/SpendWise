@@ -20,8 +20,8 @@ const budgetSchema = new mongoose.Schema(
       required: [true, 'Monthly limit is required'],
       min: [1, 'Monthly limit must be greater than zero'],
       validate: {
-        validator: Number.isInteger,
-        message: 'Monthly limit must be stored as integer minor units',
+        validator: Number.isSafeInteger,
+        message: 'Monthly limit must be stored as safe integer minor units',
       },
     },
     currency: {

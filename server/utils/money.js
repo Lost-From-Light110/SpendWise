@@ -31,11 +31,11 @@ export function majorToMinor(value) {
 }
 
 /**
- * Converts integer minor units (e.g. 10050) to major-unit decimal number (100.5).
+ * Converts safe integer minor units (e.g. 10050) to major-unit decimal number (100.5).
  */
 export function minorToMajor(amountMinor) {
-  if (!Number.isInteger(amountMinor)) {
-    throw new Error('amountMinor must be an integer');
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new Error('amountMinor must be a safe integer');
   }
   return amountMinor / 100;
 }

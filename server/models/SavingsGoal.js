@@ -20,8 +20,8 @@ const savingsGoalSchema = new mongoose.Schema(
       required: [true, 'Target amount is required'],
       min: [1, 'Target amount must be greater than zero'],
       validate: {
-        validator: Number.isInteger,
-        message: 'Target amount must be stored as integer minor units',
+        validator: Number.isSafeInteger,
+        message: 'Target amount must be stored as safe integer minor units',
       },
     },
     currentAmountMinor: {
@@ -29,8 +29,8 @@ const savingsGoalSchema = new mongoose.Schema(
       default: 0,
       min: [0, 'Saved amount cannot be negative'],
       validate: {
-        validator: Number.isInteger,
-        message: 'Saved amount must be stored as integer minor units',
+        validator: Number.isSafeInteger,
+        message: 'Saved amount must be stored as safe integer minor units',
       },
     },
     currency: {

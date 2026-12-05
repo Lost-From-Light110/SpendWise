@@ -5,7 +5,7 @@ import app from '../app.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import User from '../models/User.js';
 import Transaction from '../models/Transaction.js';
-import { majorToMinor, calculateSummaryFromTotals } from '../utils/money.js';
+import { majorToMinor, minorToMajor, calculateSummaryFromTotals } from '../utils/money.js';
 
 const prefix = `txtest_${Date.now()}`;
 const emailA = `${prefix}_a@spendwise.test`;
@@ -62,6 +62,7 @@ describe('Milestone 3: Transaction Management & Financial Calculations', () => {
     assert.throws(() => majorToMinor('-50'), /valid non-negative/i);
     assert.throws(() => majorToMinor('10.123'), /up to 2 decimal/i);
     assert.throws(() => majorToMinor('abc'), /valid non-negative/i);
+    assert.throws(() => minorToMajor(9007199254740992), /safe integer/i);
   });
 
   it('calculates net savings and savings rate accurately, including zero-income edge cases', () => {
@@ -83,6 +84,28 @@ describe('Milestone 3: Transaction Management & Financial Calculations', () => {
       transactionDate: '2026-12-01',
     });
     assert.equal(badRes.status, 400);
+
+    const unsafeIntRes = await agentA.post('/api/transactions').send({
+      title: 'Unsafe Integer Expense',
+      amountMinor: 9007199254740992,
+      type: 'expense',
+      category: 'Food & Dining',
+      transactionDate: '2026-12-01',
+    });
+    assert.equal(unsafeIntRes.status, 400);
+
+    await assert.rejects(
+      () =>
+        Transaction.create({
+          userId: createdUserIds[0],
+          title: 'Unsafe Model Amount',
+          amountMinor: 9007199254740992,
+          type: 'expense',
+          category: 'Food & Dining',
+          transactionDate: new Date(),
+        }),
+      /safe integer minor units/i
+    );
 
     const incomeRes = await agentA.post('/api/transactions').send({
       title: 'December Salary',

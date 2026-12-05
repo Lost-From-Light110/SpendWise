@@ -35,8 +35,8 @@ const transactionSchema = new mongoose.Schema(
       required: [true, 'Amount is required'],
       min: [0, 'Amount cannot be negative'],
       validate: {
-        validator: Number.isInteger,
-        message: 'Amount must be stored as integer minor units (e.g. paise)',
+        validator: Number.isSafeInteger,
+        message: 'Amount must be stored as safe integer minor units (e.g. paise)',
       },
     },
     currency: {
