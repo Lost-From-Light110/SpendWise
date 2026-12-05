@@ -2,11 +2,13 @@ import { GoogleGenAI } from '@google/genai';
 import { env } from '../config/env.js';
 
 const LEGACY_MODEL_PREFIXES = ['gemini-2.5-', 'gemini-2.0-', 'gemini-1.5-'];
+const DEFAULT_FAST_MODEL = 'gemini-3.5-flash-lite';
+const AI_REQUEST_TIMEOUT_MS = 12000;
 
 function resolveModelName() {
-  const configured = env.geminiModel || 'gemini-4-hydrogen';
+  const configured = env.geminiModel || DEFAULT_FAST_MODEL;
   if (LEGACY_MODEL_PREFIXES.some((prefix) => configured.startsWith(prefix))) {
-    return 'gemini-4-hydrogen';
+    return DEFAULT_FAST_MODEL;
   }
   return configured;
 }
@@ -26,29 +28,43 @@ export class GeminiProvider {
     return Boolean(this.client);
   }
 
-  async generateStructuredJson({ prompt, schema, systemInstruction }) {
+  async generateStructuredJson({ prompt, schema, systemInstruction, timeoutMs = AI_REQUEST_TIMEOUT_MS }) {
     if (!this.client) {
       throw new Error('GEMINI_API_KEY is not configured');
     }
 
-    const interaction = await this.client.interactions.create({
-      model: this.model,
-      input: prompt,
-      system_instruction: systemInstruction,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema,
-      },
+    let timer;
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error(`Gemini API timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
     });
 
-    const rawText = interaction?.output_text;
-    if (!rawText || typeof rawText !== 'string') {
-      throw new Error('Empty response from Gemini API');
-    }
+    try {
+      const interaction = await Promise.race([
+        this.client.interactions.create({
+          model: this.model,
+          input: prompt,
+          system_instruction: systemInstruction,
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema,
+          },
+        }),
+        timeoutPromise,
+      ]);
 
-    return JSON.parse(rawText);
+      const rawText = interaction?.output_text;
+      if (!rawText || typeof rawText !== 'string') {
+        throw new Error('Empty response from Gemini API');
+      }
+
+      return JSON.parse(rawText);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
 
