@@ -61,8 +61,8 @@ const budgetSchema = new mongoose.Schema(
   }
 );
 
-// Prevent duplicate budgets for the same user, category, and month/year.
-budgetSchema.index({ userId: 1, category: 1, month: 1, year: 1 }, { unique: true });
+// Prevent duplicate budgets for the same user, category, currency, and month/year.
+budgetSchema.index({ userId: 1, category: 1, currency: 1, month: 1, year: 1 }, { unique: true });
 
 export const Budget = mongoose.model('Budget', budgetSchema);
 export default Budget;

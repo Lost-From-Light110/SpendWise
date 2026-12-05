@@ -22,7 +22,7 @@ describe('Milestone 6: Monthly Budgets & Savings Goals', () => {
   before(async () => {
     const connected = await connectDB();
     assert.equal(connected, true, 'MongoDB Atlas must be connected');
-    await Budget.init();
+    await Budget.syncIndexes();
 
     agentA = request.agent(app);
     agentB = request.agent(app);
@@ -67,7 +67,7 @@ describe('Milestone 6: Monthly Budgets & Savings Goals', () => {
     assert.equal(createRes.body.data.budget.monthlyLimitMinor, 500000);
     budgetId = createRes.body.data.budget._id;
 
-    // Duplicate same user + category + month + year -> 409
+    // Duplicate same user + category + currency + month + year -> 409
     const dupRes = await agentA.post('/api/budgets').send({
       category: 'Food & Dining',
       monthlyLimit: '6000',
@@ -75,6 +75,18 @@ describe('Milestone 6: Monthly Budgets & Savings Goals', () => {
       year: 2026,
     });
     assert.equal(dupRes.status, 409);
+
+    // Same category + month in a DIFFERENT currency (USD) succeeds
+    const usdBudgetRes = await agentA.post('/api/budgets').send({
+      category: 'Food & Dining',
+      monthlyLimit: '300',
+      currency: 'USD',
+      month: 12,
+      year: 2026,
+    });
+    assert.equal(usdBudgetRes.status, 201);
+    assert.equal(usdBudgetRes.body.data.budget.currency, 'USD');
+    await agentA.delete(`/api/budgets/${usdBudgetRes.body.data.budget._id}`);
 
     // Add ₹4,000 expense -> 80% (approaching)
     const txRes = await agentA.post('/api/transactions').send({
@@ -128,13 +140,20 @@ describe('Milestone 6: Monthly Budgets & Savings Goals', () => {
     assert.equal(createRes.body.data.goal.isCompleted, false);
     goalId = createRes.body.data.goal._id;
 
-    // Add manual contribution of ₹60,000 -> reaches ₹80,000 (100%, completed)
-    const addRes = await agentA.put(`/api/goals/${goalId}`).send({ addAmount: '60000' });
-    assert.equal(addRes.status, 200);
-    assert.equal(addRes.body.data.goal.currentAmountMinor, 8000000);
-    assert.equal(addRes.body.data.goal.progressPercentage, 100);
-    assert.equal(addRes.body.data.goal.isCompleted, true);
-    assert.equal(addRes.body.data.goal.remainingMinor, 0);
+    // Concurrent atomic contributions (₹25,000 + ₹35,000 = ₹60,000) -> reaches ₹80,000 (100%, completed)
+    const [inc1, inc2] = await Promise.all([
+      agentA.put(`/api/goals/${goalId}`).send({ addAmount: '25000' }),
+      agentA.put(`/api/goals/${goalId}`).send({ addAmount: '35000' }),
+    ]);
+    assert.equal(inc1.status, 200);
+    assert.equal(inc2.status, 200);
+
+    const afterConc = await agentA.get('/api/goals');
+    const goalAfter = afterConc.body.data.goals.find((g) => g._id === goalId);
+    assert.equal(goalAfter.currentAmountMinor, 8000000);
+    assert.equal(goalAfter.progressPercentage, 100);
+    assert.equal(goalAfter.isCompleted, true);
+    assert.equal(goalAfter.remainingMinor, 0);
 
     // Cross-user isolation
     const crossDel = await agentB.delete(`/api/goals/${goalId}`);

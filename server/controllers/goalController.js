@@ -96,26 +96,35 @@ export async function updateGoal(req, res, next) {
       throw new AppError('No valid fields provided to update.', 400);
     }
 
-    const existing = await SavingsGoal.findOne({ _id: req.params.id, userId: req.user._id });
-    if (!existing) {
-      throw new AppError('Savings goal not found.', 404);
-    }
-
     const { addAmountMinor, ...setFields } = parsed;
 
-    if (addAmountMinor !== undefined) {
-      const nextSaved = existing.currentAmountMinor + addAmountMinor;
-      if (!Number.isSafeInteger(nextSaved)) {
-        throw new AppError('Updated saved amount exceeds safe integer range.', 400);
-      }
-      setFields.currentAmountMinor = nextSaved;
+    const filter = { _id: req.params.id, userId: req.user._id };
+    const updateOps = {};
+
+    if (Object.keys(setFields).length > 0) {
+      updateOps.$set = setFields;
     }
 
-    const updated = await SavingsGoal.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user._id },
-      { $set: setFields },
-      { new: true, runValidators: true }
-    );
+    if (addAmountMinor !== undefined) {
+      // Atomic increment prevents lost updates under concurrent contributions
+      // while ensuring the result stays within Number.MAX_SAFE_INTEGER.
+      delete setFields.currentAmountMinor;
+      filter.currentAmountMinor = { $lte: Number.MAX_SAFE_INTEGER - addAmountMinor };
+      updateOps.$inc = { currentAmountMinor: addAmountMinor };
+    }
+
+    const updated = await SavingsGoal.findOneAndUpdate(filter, updateOps, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!updated) {
+      const exists = await SavingsGoal.exists({ _id: req.params.id, userId: req.user._id });
+      if (exists && addAmountMinor !== undefined) {
+        throw new AppError('Updated saved amount exceeds safe integer range.', 400);
+      }
+      throw new AppError('Savings goal not found.', 404);
+    }
 
     res.status(200).json({
       success: true,
