@@ -9,8 +9,8 @@ import OverviewPage from './pages/OverviewPage';
 import TransactionsPage from './pages/TransactionsPage';
 import BudgetsPage from './pages/BudgetsPage';
 import SavingsGoalsPage from './pages/SavingsGoalsPage';
+import RecurringExpensesPage from './pages/RecurringExpensesPage';
 import {
-  RecurringExpensesPage,
   ReportsPage,
   AIInsightsPage,
   SettingsPage,

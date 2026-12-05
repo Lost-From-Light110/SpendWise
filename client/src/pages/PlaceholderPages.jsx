@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Repeat,
   BarChart3,
   Sparkles,
   Monitor,
@@ -12,23 +11,6 @@ import {
 import MilestonePlaceholder from '../components/MilestonePlaceholder';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-
-export function RecurringExpensesPage() {
-  return (
-    <MilestonePlaceholder
-      icon={Repeat}
-      milestone="Milestone 7"
-      title="Recurring Expenses"
-      description="Track subscriptions, rent, utilities, and regular bills with automatic monthly cost estimation and recurring pattern detection."
-      features={[
-        'Weekly, monthly, quarterly & yearly schedules',
-        'Estimated monthly recurring total',
-        'Automatic recurring pattern detection',
-        'User confirmation workflow',
-      ]}
-    />
-  );
-}
 
 export function ReportsPage() {
   return (

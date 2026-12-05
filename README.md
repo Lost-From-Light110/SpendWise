@@ -62,7 +62,7 @@ The web app runs on `http://localhost:5173` and proxies `/api` requests to the b
 - [x] **Milestone 4: Financial Dashboard** — Live `/api/dashboard/*` endpoints (`summary`, `trends`, `category-breakdown`, `recent-transactions`), period filters (`current_month` through `last_12_months` + custom date range), Recharts visualisations (Income vs Expenses, Category Breakdown, Spending & Net Savings Trend), budget/savings/recurring overview widgets, data-backed insights, and automated dashboard tests.
 - [x] **Milestone 5: CSV Import and Categorisation** — In-memory CSV upload & content validation, flexible column mapping, multi-format date parsing, duplicate detection, extensible rule-based categorisation, opt-in Gemini AI categorisation with graceful fallback, interactive CSV import wizard, and automated import & AI fallback tests.
 - [x] **Milestone 6: Budgets and Savings Goals** — Monthly category budget CRUD (`/api/budgets`) with duplicate prevention, live transaction spending aggregation, configurable warning thresholds & in-app alerts, Savings Goals CRUD (`/api/goals`) with manual progress updates & completion tracking, and automated tests.
-- [ ] **Milestone 7: Recurring Expenses**
+- [x] **Milestone 7: Recurring Expenses** — Recurring expense CRUD (`/api/recurring`), weekly/monthly/quarterly/yearly schedules, estimated monthly/yearly totals, automatic recurring pattern detection from transaction history with user confirmation, and automated tests.
 - [ ] **Milestone 8: AI Integration**
 - [ ] **Milestone 9: Reports and Analytics**
 - [ ] **Milestone 10: Final Polish and Testing**
