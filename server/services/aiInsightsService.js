@@ -17,25 +17,27 @@ function formatMoneyForPrompt(amountMinor, currency = 'INR') {
 }
 
 /**
- * Collects all authoritative currency amounts (major units) and percentages from the DB snapshot
- * so free-text LLM claims can be deterministically verified against real backend numbers.
+ * Collects exact authoritative currency amounts (in minor units) and percentages (in tenths)
+ * from the DB snapshot so free-text LLM claims can be verified without loose tolerances.
  */
 function collectVerifiedNumbers(ctx) {
-  const amounts = new Set([0]);
-  const percentages = new Set([0]);
+  const exactMinorAmounts = new Set([0]);
+  const roundedWholeMinorAmounts = new Set([0]);
+  const exactTenthsPercentages = new Set([0]);
+  const roundedWholeTenthsPercentages = new Set([0]);
 
   const addMinor = (minor) => {
-    if (!Number.isFinite(minor)) return;
-    const major = Math.abs(minor) / 100;
-    amounts.add(major);
-    amounts.add(Math.round(major));
+    if (!Number.isSafeInteger(minor)) return;
+    const abs = Math.abs(minor);
+    exactMinorAmounts.add(abs);
+    roundedWholeMinorAmounts.add(Math.round(abs / 100) * 100);
   };
 
   const addPct = (pct) => {
     if (pct === null || pct === undefined || !Number.isFinite(Number(pct))) return;
     const abs = Math.abs(Number(pct));
-    percentages.add(abs);
-    percentages.add(Math.round(abs));
+    exactTenthsPercentages.add(Math.round(abs * 10));
+    roundedWholeTenthsPercentages.add(Math.round(abs) * 10);
   };
 
   addMinor(ctx.totals.totalIncomeMinor);
@@ -75,34 +77,51 @@ function collectVerifiedNumbers(ctx) {
   }
 
   return {
-    amounts: Array.from(amounts),
-    percentages: Array.from(percentages),
+    exactMinorAmounts,
+    roundedWholeMinorAmounts,
+    exactTenthsPercentages,
+    roundedWholeTenthsPercentages,
   };
 }
 
 /**
  * Verifies that every currency amount and percentage mentioned in free-text LLM output
- * corresponds to an authoritative figure in `ctx`.
+ * matches an exact authoritative figure in `ctx` (no loose tolerance window).
  */
 export function isTextGroundedInContext(text, ctx) {
   if (!text || typeof text !== 'string') return false;
-  const { amounts, percentages } = collectVerifiedNumbers(ctx);
+  const {
+    exactMinorAmounts,
+    roundedWholeMinorAmounts,
+    exactTenthsPercentages,
+    roundedWholeTenthsPercentages,
+  } = collectVerifiedNumbers(ctx);
 
   // Check currency amounts (e.g. ₹4,500, $500.00, INR 1,00,000)
   const currencyRegex = /(?:[₹$€£]|(?:INR|USD|EUR|GBP|Rs\.?)\s*)\s*([\d,]+(?:\.\d+)?)/gi;
   for (const match of text.matchAll(currencyRegex)) {
-    const val = Number(match[1].replace(/,/g, ''));
+    const rawNum = match[1].replace(/,/g, '');
+    const val = Number(rawNum);
     if (!Number.isFinite(val)) return false;
-    const matched = amounts.some((allowed) => Math.abs(allowed - val) <= 1.0);
+    const minor = Math.round(val * 100);
+    const hasDecimal = rawNum.includes('.');
+    const matched = hasDecimal
+      ? exactMinorAmounts.has(minor)
+      : exactMinorAmounts.has(minor) || roundedWholeMinorAmounts.has(minor);
     if (!matched) return false;
   }
 
   // Check percentages (e.g. 50%, -18.5%, 95.5%)
   const pctRegex = /([+-]?[\d,]+(?:\.\d+)?)\s*%/g;
   for (const match of text.matchAll(pctRegex)) {
-    const val = Math.abs(Number(match[1].replace(/,/g, '')));
+    const rawNum = match[1].replace(/,/g, '');
+    const val = Math.abs(Number(rawNum));
     if (!Number.isFinite(val)) return false;
-    const matched = percentages.some((allowed) => Math.abs(allowed - val) <= 0.5);
+    const tenths = Math.round(val * 10);
+    const hasDecimal = rawNum.includes('.');
+    const matched = hasDecimal
+      ? exactTenthsPercentages.has(tenths)
+      : exactTenthsPercentages.has(tenths) || roundedWholeTenthsPercentages.has(tenths);
     if (!matched) return false;
   }
 

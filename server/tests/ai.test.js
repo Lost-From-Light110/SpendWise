@@ -157,6 +157,22 @@ describe('Milestone 8: AI Insights, NL Q&A & Rule-Based Fallbacks', () => {
     assert.equal(rejectedQa.source, 'rule_based');
     assert.ok(rejectedQa.answer.includes('4,500'));
 
+    // Near-miss off-by-1 currency (₹4,501 vs ₹4,500) and off-by-0.4% (50.4% vs 50%) must also be rejected
+    const nearMissProvider = {
+      isAvailable: () => true,
+      async generateStructuredJson() {
+        return {
+          answer: 'You spent ₹4,501 on food, up 50.4% from last month.',
+        };
+      },
+    };
+    const rejectedNearMiss = await answerFinanceQuestion(
+      'How much did I spend on food?',
+      ctx,
+      nearMissProvider
+    );
+    assert.equal(rejectedNearMiss.source, 'rule_based');
+
     // 3. Privacy & grounding check on Q&A: recurring titles must NEVER appear in LLM prompt,
     // and supportingFacts must come strictly from backend DB aggregates
     let capturedPrompt = '';
