@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Plus,
+  Upload,
   Search,
   Pencil,
   Trash2,
@@ -12,6 +13,7 @@ import {
   ArrowUpRight,
   Loader2,
   Receipt,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -25,6 +27,7 @@ import {
 import { formatMinorCurrency, formatTransactionDate } from '../utils/currency';
 import TransactionModal from '../components/TransactionModal';
 import ConfirmDialog from '../components/ConfirmDialog';
+import CsvImportModal from '../components/CsvImportModal';
 
 const INITIAL_FILTERS = {
   search: '',
@@ -59,9 +62,11 @@ export default function TransactionsPage() {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [bannerMessage, setBannerMessage] = useState('');
 
   // Debounce search input
   useEffect(() => {
@@ -184,18 +189,45 @@ export default function TransactionsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingTx(null);
-            setModalOpen(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Transaction</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setCsvModalOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Upload className="h-4 w-4" />
+            <span>Import CSV</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingTx(null);
+              setModalOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Transaction</span>
+          </button>
+        </div>
       </div>
+
+      {bannerMessage && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{bannerMessage}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setBannerMessage('')}
+            className="text-xs font-medium underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Live Backend Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -518,6 +550,18 @@ export default function TransactionsPage() {
           setModalOpen(false);
           setEditingTx(null);
         }}
+      />
+
+      <CsvImportModal
+        open={csvModalOpen}
+        categories={categories}
+        currency={currency}
+        timezone={timezone}
+        onImported={async (msg) => {
+          setBannerMessage(msg || 'Transactions imported successfully.');
+          await loadTransactions();
+        }}
+        onClose={() => setCsvModalOpen(false)}
       />
 
       <ConfirmDialog

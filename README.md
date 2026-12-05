@@ -60,7 +60,7 @@ The web app runs on `http://localhost:5173` and proxies `/api` requests to the b
 - [x] **Milestone 2: Authentication and Database** — Mongoose models (`User`, `Transaction`, `Budget`, `SavingsGoal`, `RecurringExpense`, `AIInsight`), bcrypt + JWT HTTP-only cookie authentication, Zod validation, protected frontend routes, Login/Register/Settings profile persistence, and automated auth & isolation tests.
 - [x] **Milestone 3: Transaction Management** — Full Transaction CRUD API (`/api/transactions`), integer minor-unit currency utilities, predefined & custom user categories (`/api/categories`), search/filters/sorting/pagination, accessible Add/Edit/Delete modals, and automated calculation & ownership tests.
 - [x] **Milestone 4: Financial Dashboard** — Live `/api/dashboard/*` endpoints (`summary`, `trends`, `category-breakdown`, `recent-transactions`), period filters (`current_month` through `last_12_months` + custom date range), Recharts visualisations (Income vs Expenses, Category Breakdown, Spending & Net Savings Trend), budget/savings/recurring overview widgets, data-backed insights, and automated dashboard tests.
-- [ ] **Milestone 5: CSV Import and Categorisation**
+- [x] **Milestone 5: CSV Import and Categorisation** — In-memory CSV upload & content validation, flexible column mapping, multi-format date parsing, duplicate detection, extensible rule-based categorisation, opt-in Gemini AI categorisation with graceful fallback, interactive CSV import wizard, and automated import & AI fallback tests.
 - [ ] **Milestone 6: Budgets and Savings Goals**
 - [ ] **Milestone 7: Recurring Expenses**
 - [ ] **Milestone 8: AI Integration**
