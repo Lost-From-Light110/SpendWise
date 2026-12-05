@@ -1,0 +1,68 @@
+# SpendWise
+
+**Understand your money. Take control of your spending.**
+
+SpendWise is an intelligent personal finance management platform built with React, Node.js, Express, MongoDB, and Google Gemini AI.
+
+## Project Structure
+
+```text
+SpendWise/
+├── client/          # React + Vite + Tailwind CSS frontend
+│   └── src/
+│       ├── assets/
+│       ├── components/
+│       ├── context/
+│       ├── hooks/
+│       ├── layouts/
+│       ├── pages/
+│       ├── services/
+│       └── utils/
+└── server/          # Node.js + Express + Mongoose REST API
+    ├── config/
+    ├── controllers/
+    ├── middleware/
+    ├── models/
+    ├── routes/
+    ├── services/
+    ├── tests/
+    ├── utils/
+    └── validators/
+```
+
+## Setup & Running Locally
+
+### 1. Backend (`server/`)
+
+```bash
+cd server
+npm install
+cp .env.example .env
+# Add your MongoDB Atlas URI and JWT secret to server/.env
+npm run dev
+```
+
+The API runs on `http://localhost:5000` (health check: `GET /api/health`).
+
+### 2. Frontend (`client/`)
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The web app runs on `http://localhost:5173` and proxies `/api` requests to the backend.
+
+## Milestone Progress
+
+- [x] **Milestone 1: Foundation** — Project architecture, Express API, MongoDB connection setup, centralized error handling, `/api/health`, auth scaffolding, React + Vite + Tailwind shell, responsive sidebar & top nav, Light/Dark theme support, and placeholder pages.
+- [ ] **Milestone 2: Authentication and Database**
+- [ ] **Milestone 3: Transaction Management**
+- [ ] **Milestone 4: Financial Dashboard**
+- [ ] **Milestone 5: CSV Import and Categorisation**
+- [ ] **Milestone 6: Budgets and Savings Goals**
+- [ ] **Milestone 7: Recurring Expenses**
+- [ ] **Milestone 8: AI Integration**
+- [ ] **Milestone 9: Reports and Analytics**
+- [ ] **Milestone 10: Final Polish and Testing**
