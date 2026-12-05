@@ -48,6 +48,10 @@ const savingsGoalSchema = new mongoose.Schema(
       trim: true,
       maxlength: [500, 'Description cannot exceed 500 characters'],
     },
+    isSample: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

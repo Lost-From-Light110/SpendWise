@@ -49,6 +49,10 @@ const budgetSchema = new mongoose.Schema(
         message: 'Year must be an integer',
       },
     },
+    isSample: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

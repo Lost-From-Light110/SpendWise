@@ -5,7 +5,6 @@ import Transaction from '../models/Transaction.js';
 import Budget from '../models/Budget.js';
 import SavingsGoal from '../models/SavingsGoal.js';
 import RecurringExpense from '../models/RecurringExpense.js';
-import AIInsight from '../models/AIInsight.js';
 
 export const DEMO_EMAIL = 'demo@spendwise.app';
 export const DEMO_PASSWORD = 'DemoPass123';
@@ -47,13 +46,12 @@ async function seedDemoData() {
 
   const userId = demoUser._id;
 
-  // Clear only the demo user's previous sample data
+  // Clear ONLY records marked isSample: true for the demo user (preserves any manual additions)
   await Promise.all([
-    Transaction.deleteMany({ userId }),
-    Budget.deleteMany({ userId }),
-    SavingsGoal.deleteMany({ userId }),
-    RecurringExpense.deleteMany({ userId }),
-    AIInsight.deleteMany({ userId }),
+    Transaction.deleteMany({ userId, isSample: true }),
+    Budget.deleteMany({ userId, isSample: true }),
+    SavingsGoal.deleteMany({ userId, isSample: true }),
+    RecurringExpense.deleteMany({ userId, isSample: true }),
   ]);
 
   const now = new Date();
@@ -152,11 +150,11 @@ async function seedDemoData() {
     // Seed monthly budgets for current & previous month
     if (offset <= 1) {
       budgets.push(
-        { userId, category: 'Food & Dining', monthlyLimitMinor: 800000, currency: 'INR', month: monthNum, year: y },
-        { userId, category: 'Groceries', monthlyLimitMinor: 700000, currency: 'INR', month: monthNum, year: y },
-        { userId, category: 'Transportation', monthlyLimitMinor: 400000, currency: 'INR', month: monthNum, year: y },
-        { userId, category: 'Shopping', monthlyLimitMinor: 500000, currency: 'INR', month: monthNum, year: y },
-        { userId, category: 'Utilities', monthlyLimitMinor: 350000, currency: 'INR', month: monthNum, year: y }
+        { userId, category: 'Food & Dining', monthlyLimitMinor: 800000, currency: 'INR', month: monthNum, year: y, isSample: true },
+        { userId, category: 'Groceries', monthlyLimitMinor: 700000, currency: 'INR', month: monthNum, year: y, isSample: true },
+        { userId, category: 'Transportation', monthlyLimitMinor: 400000, currency: 'INR', month: monthNum, year: y, isSample: true },
+        { userId, category: 'Shopping', monthlyLimitMinor: 500000, currency: 'INR', month: monthNum, year: y, isSample: true },
+        { userId, category: 'Utilities', monthlyLimitMinor: 350000, currency: 'INR', month: monthNum, year: y, isSample: true }
       );
     }
   }
@@ -164,11 +162,11 @@ async function seedDemoData() {
   const nextMonthDate = utcDate(baseYear, baseMonth + 1, 5);
 
   const recurring = [
-    { userId, title: 'House Rent', amountMinor: 2200000, currency: 'INR', category: 'Rent & Housing', frequency: 'monthly', nextExpectedDate: utcDate(baseYear, baseMonth + 1, 3), isActive: true },
-    { userId, title: 'Netflix Subscription', amountMinor: 64900, currency: 'INR', category: 'Subscriptions', frequency: 'monthly', nextExpectedDate: nextMonthDate, isActive: true },
-    { userId, title: 'Spotify Premium', amountMinor: 11900, currency: 'INR', category: 'Subscriptions', frequency: 'monthly', nextExpectedDate: utcDate(baseYear, baseMonth + 1, 7), isActive: true },
-    { userId, title: 'Airtel Xstream Fiber', amountMinor: 117900, currency: 'INR', category: 'Utilities', frequency: 'monthly', nextExpectedDate: utcDate(baseYear, baseMonth + 1, 10), isActive: true },
-    { userId, title: 'Amazon Prime Annual', amountMinor: 149900, currency: 'INR', category: 'Subscriptions', frequency: 'yearly', nextExpectedDate: utcDate(baseYear + 1, baseMonth, 15), isActive: true },
+    { userId, title: 'House Rent', amountMinor: 2200000, currency: 'INR', category: 'Rent & Housing', frequency: 'monthly', nextExpectedDate: utcDate(baseYear, baseMonth + 1, 3), isActive: true, isSample: true },
+    { userId, title: 'Netflix Subscription', amountMinor: 64900, currency: 'INR', category: 'Subscriptions', frequency: 'monthly', nextExpectedDate: nextMonthDate, isActive: true, isSample: true },
+    { userId, title: 'Spotify Premium', amountMinor: 11900, currency: 'INR', category: 'Subscriptions', frequency: 'monthly', nextExpectedDate: utcDate(baseYear, baseMonth + 1, 7), isActive: true, isSample: true },
+    { userId, title: 'Airtel Xstream Fiber', amountMinor: 117900, currency: 'INR', category: 'Utilities', frequency: 'monthly', nextExpectedDate: utcDate(baseYear, baseMonth + 1, 10), isActive: true, isSample: true },
+    { userId, title: 'Amazon Prime Annual', amountMinor: 149900, currency: 'INR', category: 'Subscriptions', frequency: 'yearly', nextExpectedDate: utcDate(baseYear + 1, baseMonth, 15), isActive: true, isSample: true },
   ];
 
   const goals = [
@@ -180,6 +178,7 @@ async function seedDemoData() {
       currency: 'INR',
       targetDate: utcDate(baseYear + 1, 5, 30),
       description: 'Liquid reserve covering six months of essential living expenses.',
+      isSample: true,
     },
     {
       userId,
@@ -189,6 +188,7 @@ async function seedDemoData() {
       currency: 'INR',
       targetDate: utcDate(baseYear + 1, 2, 15),
       description: 'Primary engineering workstation upgrade.',
+      isSample: true,
     },
     {
       userId,
@@ -198,12 +198,24 @@ async function seedDemoData() {
       currency: 'INR',
       targetDate: utcDate(baseYear, baseMonth + 1, 20),
       description: 'Flights, stay, and local travel budget.',
+      isSample: true,
     },
   ];
 
+  // Skip any sample budget whose (category, currency, month, year) was manually created by a user
+  const existingUserBudgets = await Budget.find({ userId, isSample: { $ne: true } })
+    .select('category currency month year')
+    .lean();
+  const existingBudgetKeys = new Set(
+    existingUserBudgets.map((b) => `${b.category}|${b.currency}|${b.month}|${b.year}`)
+  );
+  const budgetsToInsert = budgets.filter(
+    (b) => !existingBudgetKeys.has(`${b.category}|${b.currency}|${b.month}|${b.year}`)
+  );
+
   await Promise.all([
     Transaction.insertMany(transactions),
-    Budget.insertMany(budgets),
+    budgetsToInsert.length > 0 ? Budget.insertMany(budgetsToInsert) : Promise.resolve(),
     RecurringExpense.insertMany(recurring),
     SavingsGoal.insertMany(goals),
   ]);

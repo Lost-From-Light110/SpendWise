@@ -50,6 +50,10 @@ const recurringExpenseSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    isSample: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
