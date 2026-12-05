@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ArrowLeftRight,
   PieChart,
@@ -5,13 +6,15 @@ import {
   Repeat,
   BarChart3,
   Sparkles,
-  Settings,
   Monitor,
   Sun,
   Moon,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import MilestonePlaceholder from '../components/MilestonePlaceholder';
 import { useTheme } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 export function TransactionsPage() {
   return (
@@ -118,6 +121,16 @@ export function AIInsightsPage() {
 
 export function SettingsPage() {
   const { preference, systemScheme, setPreference } = useTheme();
+  const { user, updateProfile } = useAuth();
+
+  const [name, setName] = useState(user?.name || '');
+  const [preferredCurrency, setPreferredCurrency] = useState(user?.preferredCurrency || 'INR');
+  const [timezone, setTimezone] = useState(user?.timezone || 'Asia/Kolkata');
+  const [allowDescriptions, setAllowDescriptions] = useState(
+    Boolean(user?.aiPrivacyConsent?.allowTransactionDescriptions)
+  );
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState({ type: '', text: '' });
 
   const themeOptions = [
     {
@@ -129,8 +142,33 @@ export function SettingsPage() {
     { value: 'dark', label: 'Dark', icon: Moon },
   ];
 
+  async function handleSaveProfile(e) {
+    e.preventDefault();
+    setSaving(true);
+    setStatus({ type: '', text: '' });
+    try {
+      await updateProfile({
+        name: name.trim(),
+        preferredCurrency,
+        timezone,
+        aiPrivacyConsent: {
+          allowTransactionDescriptions: allowDescriptions,
+        },
+      });
+      setStatus({ type: 'success', text: 'Preferences saved.' });
+    } catch (err) {
+      setStatus({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to update preferences.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
+      {/* Appearance */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">Appearance</h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -160,18 +198,119 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <MilestonePlaceholder
-        icon={Settings}
-        milestone="Milestones 2 & 8"
-        title="Profile, Currency & Privacy Settings"
-        description="Manage your account details, preferred currency (default INR ₹), timezone, custom categories, and AI privacy preferences."
-        features={[
-          'Profile & password management',
-          'Preferred currency & timezone',
-          'Custom category management',
-          'AI data privacy opt-in controls',
-        ]}
-      />
+      {/* Profile, Currency & AI Privacy */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          Profile &amp; Preferences
+        </h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Manage your display name, default currency, timezone, and AI privacy consent.
+        </p>
+
+        <form onSubmit={handleSaveProfile} className="mt-5 max-w-xl space-y-4">
+          <div>
+            <label
+              htmlFor="settings-name"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            >
+              Full name
+            </label>
+            <input
+              id="settings-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="settings-currency"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
+                Preferred currency
+              </label>
+              <select
+                id="settings-currency"
+                value={preferredCurrency}
+                onChange={(e) => setPreferredCurrency(e.target.value)}
+                className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              >
+                <option value="INR">INR (₹) — Indian Rupee</option>
+                <option value="USD">USD ($) — US Dollar</option>
+                <option value="EUR">EUR (€) — Euro</option>
+                <option value="GBP">GBP (£) — British Pound</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="settings-timezone"
+                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+              >
+                Timezone
+              </label>
+              <select
+                id="settings-timezone"
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+                className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              >
+                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                <option value="UTC">UTC</option>
+                <option value="America/New_York">America/New_York (EST/EDT)</option>
+                <option value="Europe/London">Europe/London (GMT/BST)</option>
+                <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+              </select>
+            </div>
+          </div>
+
+          <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
+            <input
+              type="checkbox"
+              checked={allowDescriptions}
+              onChange={(e) => setAllowDescriptions(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            />
+            <span className="text-sm text-slate-700 dark:text-slate-300">
+              <span className="block font-medium text-slate-900 dark:text-white">
+                Allow AI categorisation of ambiguous transaction descriptions
+              </span>
+              <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                When disabled, only anonymised category totals are used for AI insights and
+                rule-based categorisation is used for imports.
+              </span>
+            </span>
+          </label>
+
+          <div className="flex items-center gap-3 pt-1">
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            >
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>{saving ? 'Saving...' : 'Save Preferences'}</span>
+            </button>
+
+            {status.text && (
+              <span
+                className={`inline-flex items-center gap-1.5 text-sm font-medium ${
+                  status.type === 'success'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
+                {status.type === 'success' && <CheckCircle2 className="h-4 w-4" />}
+                {status.text}
+              </span>
+            )}
+          </div>
+        </form>
+      </section>
     </div>
   );
 }

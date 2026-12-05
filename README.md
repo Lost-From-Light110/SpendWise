@@ -57,7 +57,7 @@ The web app runs on `http://localhost:5173` and proxies `/api` requests to the b
 ## Milestone Progress
 
 - [x] **Milestone 1: Foundation** — Project architecture, Express API, MongoDB connection setup, centralized error handling, `/api/health`, auth scaffolding, React + Vite + Tailwind shell, responsive sidebar & top nav, Light/Dark theme support, and placeholder pages.
-- [ ] **Milestone 2: Authentication and Database**
+- [x] **Milestone 2: Authentication and Database** — Mongoose models (`User`, `Transaction`, `Budget`, `SavingsGoal`, `RecurringExpense`, `AIInsight`), bcrypt + JWT HTTP-only cookie authentication, Zod validation, protected frontend routes, Login/Register/Settings profile persistence, and automated auth & isolation tests.
 - [ ] **Milestone 3: Transaction Management**
 - [ ] **Milestone 4: Financial Dashboard**
 - [ ] **Milestone 5: CSV Import and Categorisation**

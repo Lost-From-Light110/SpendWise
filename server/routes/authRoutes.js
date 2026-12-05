@@ -1,11 +1,19 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
+import {
+  register,
+  login,
+  logout,
+  getMe,
+  updateProfile,
+} from '../controllers/authController.js';
+import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: process.env.NODE_ENV === 'test' ? 1000 : 30,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -14,16 +22,10 @@ const authLimiter = rateLimit({
   },
 });
 
-const notImplemented = (endpoint) => (_req, res) => {
-  res.status(501).json({
-    success: false,
-    message: `${endpoint} will be implemented in Milestone 2 (Authentication & Database).`,
-  });
-};
-
-router.post('/register', authLimiter, notImplemented('POST /api/auth/register'));
-router.post('/login', authLimiter, notImplemented('POST /api/auth/login'));
-router.post('/logout', notImplemented('POST /api/auth/logout'));
-router.get('/me', notImplemented('GET /api/auth/me'));
+router.post('/register', authLimiter, register);
+router.post('/login', authLimiter, login);
+router.post('/logout', logout);
+router.get('/me', requireAuth, getMe);
+router.patch('/profile', requireAuth, updateProfile);
 
 export default router;
