@@ -26,30 +26,32 @@ export default function GoogleAuthButton({ onSuccess, onError, text = 'continue_
       </div>
 
       <div className="mt-4 flex justify-center">
-        <GoogleLogin
-          onSuccess={async (credentialResponse) => {
-            if (!credentialResponse?.credential) {
-              onError?.('Google did not return a valid credential.');
-              return;
-            }
-            try {
-              await loginWithGoogle(credentialResponse.credential);
-              onSuccess?.();
-            } catch (err) {
-              onError?.(
-                err.response?.data?.message || 'Google sign-in failed. Please try again.'
-              );
-            }
-          }}
-          onError={() => {
-            onError?.('Google sign-in was cancelled or failed.');
-          }}
-          theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
-          size="large"
-          shape="pill"
-          text={text}
-          width="340"
-        />
+        <div className="inline-flex overflow-hidden rounded-full [color-scheme:light]">
+          <GoogleLogin
+            onSuccess={async (credentialResponse) => {
+              if (!credentialResponse?.credential) {
+                onError?.('Google did not return a valid credential.');
+                return;
+              }
+              try {
+                await loginWithGoogle(credentialResponse.credential);
+                onSuccess?.();
+              } catch (err) {
+                onError?.(
+                  err.response?.data?.message || 'Google sign-in failed. Please try again.'
+                );
+              }
+            }}
+            onError={() => {
+              onError?.('Google sign-in was cancelled or failed.');
+            }}
+            theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
+            size="large"
+            shape="pill"
+            text={text}
+            width="340"
+          />
+        </div>
       </div>
     </div>
   );
