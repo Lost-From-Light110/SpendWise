@@ -127,11 +127,12 @@ export function estimateMonthlyMinor(amountMinor, frequency) {
   }
 }
 
-async function aggregateTotalsForWindow(userId, startDate, endDate) {
+async function aggregateTotalsForWindow(userId, currency, startDate, endDate) {
   const rows = await Transaction.aggregate([
     {
       $match: {
         userId,
+        currency,
         transactionDate: { $gte: startDate, $lte: endDate },
       },
     },
@@ -160,11 +161,12 @@ async function aggregateTotalsForWindow(userId, startDate, endDate) {
   };
 }
 
-export async function getCategoryBreakdownData(userId, startDate, endDate) {
+export async function getCategoryBreakdownData(userId, currency, startDate, endDate) {
   const rows = await Transaction.aggregate([
     {
       $match: {
         userId,
+        currency,
         type: 'expense',
         transactionDate: { $gte: startDate, $lte: endDate },
       },
@@ -197,7 +199,7 @@ export async function getCategoryBreakdownData(userId, startDate, endDate) {
   };
 }
 
-export async function getMonthlyTrendsData(userId, range) {
+export async function getMonthlyTrendsData(userId, currency, range) {
   // Always show at least 6 months of trend context when viewing a single month
   let trendStart = range.startDate;
   const trendEnd = range.endDate;
@@ -212,6 +214,7 @@ export async function getMonthlyTrendsData(userId, range) {
     {
       $match: {
         userId,
+        currency,
         transactionDate: { $gte: trendStart, $lte: trendEnd },
       },
     },
@@ -262,7 +265,7 @@ export async function getMonthlyTrendsData(userId, range) {
   return trends;
 }
 
-export async function getDashboardSummaryData(userId, range) {
+export async function getDashboardSummaryData(userId, currency, range) {
   const targetYear = range.endDate.getUTCFullYear();
   const targetMonth = range.endDate.getUTCMonth() + 1;
 
@@ -277,18 +280,21 @@ export async function getDashboardSummaryData(userId, range) {
     previousBreakdown,
     budgets,
     budgetMonthSpending,
-    goals,
+    goalTotalsAgg,
+    topGoals,
     recurringRecords,
+    distinctCurrencies,
   ] = await Promise.all([
-    aggregateTotalsForWindow(userId, range.startDate, range.endDate),
-    aggregateTotalsForWindow(userId, range.prevStartDate, range.prevEndDate),
-    getCategoryBreakdownData(userId, range.startDate, range.endDate),
-    getCategoryBreakdownData(userId, range.prevStartDate, range.prevEndDate),
-    Budget.find({ userId, month: targetMonth, year: targetYear }).lean(),
+    aggregateTotalsForWindow(userId, currency, range.startDate, range.endDate),
+    aggregateTotalsForWindow(userId, currency, range.prevStartDate, range.prevEndDate),
+    getCategoryBreakdownData(userId, currency, range.startDate, range.endDate),
+    getCategoryBreakdownData(userId, currency, range.prevStartDate, range.prevEndDate),
+    Budget.find({ userId, currency, month: targetMonth, year: targetYear }).lean(),
     Transaction.aggregate([
       {
         $match: {
           userId,
+          currency,
           type: 'expense',
           transactionDate: { $gte: budgetMonthStart, $lte: budgetMonthEnd },
         },
@@ -300,8 +306,22 @@ export async function getDashboardSummaryData(userId, range) {
         },
       },
     ]),
-    SavingsGoal.find({ userId }).sort({ targetDate: 1 }).limit(5).lean(),
-    RecurringExpense.find({ userId, isActive: true }).sort({ nextExpectedDate: 1 }).lean(),
+    SavingsGoal.aggregate([
+      { $match: { userId, currency } },
+      {
+        $group: {
+          _id: null,
+          goalCount: { $sum: 1 },
+          totalTargetMinor: { $sum: '$targetAmountMinor' },
+          totalSavedMinor: { $sum: '$currentAmountMinor' },
+        },
+      },
+    ]),
+    SavingsGoal.find({ userId, currency }).sort({ targetDate: 1 }).limit(5).lean(),
+    RecurringExpense.find({ userId, currency, isActive: true })
+      .sort({ nextExpectedDate: 1 })
+      .lean(),
+    Transaction.distinct('currency', { userId }),
   ]);
 
   // Budget utilisation
@@ -338,18 +358,22 @@ export async function getDashboardSummaryData(userId, range) {
     items: budgetItems.sort((a, b) => b.percentage - a.percentage).slice(0, 4),
   };
 
-  // Savings goals overview
-  const totalTargetMinor = goals.reduce((s, g) => s + g.targetAmountMinor, 0);
-  const totalSavedMinor = goals.reduce((s, g) => s + g.currentAmountMinor, 0);
+  // Savings goals overview (totals across ALL matching goals; widget shows top 5)
+  const goalTotals = goalTotalsAgg[0] || {
+    goalCount: 0,
+    totalTargetMinor: 0,
+    totalSavedMinor: 0,
+  };
+  const { goalCount, totalTargetMinor, totalSavedMinor } = goalTotals;
   const savingsOverview = {
-    goalCount: goals.length,
+    goalCount,
     totalTargetMinor,
     totalSavedMinor,
     overallPercentage:
       totalTargetMinor > 0
         ? Number(((totalSavedMinor / totalTargetMinor) * 100).toFixed(1))
         : 0,
-    goals: goals.map((g) => ({
+    goals: topGoals.map((g) => ({
       _id: g._id,
       name: g.name,
       targetAmountMinor: g.targetAmountMinor,
@@ -431,7 +455,11 @@ export async function getDashboardSummaryData(userId, range) {
     });
   }
 
+  const availableCurrencies = [...new Set([currency, ...distinctCurrencies])].sort();
+
   return {
+    currency,
+    availableCurrencies,
     period: {
       key: range.key,
       label: range.label,

@@ -23,7 +23,9 @@ export async function getDashboardCategoryBreakdown(params = {}) {
   return data;
 }
 
-export async function getRecentTransactions(limit = 6) {
-  const { data } = await api.get('/dashboard/recent-transactions', { params: { limit } });
+export async function getRecentTransactions(limit = 6, currency) {
+  const { data } = await api.get('/dashboard/recent-transactions', {
+    params: cleanParams({ limit, currency }),
+  });
   return data;
 }

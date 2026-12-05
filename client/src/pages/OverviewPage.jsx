@@ -47,9 +47,10 @@ function computeDeltaText(current, previous) {
 
 export default function OverviewPage() {
   const { user } = useAuth();
-  const currency = user?.preferredCurrency || 'INR';
+  const preferredCurrency = user?.preferredCurrency || 'INR';
   const timezone = user?.timezone || 'Asia/Kolkata';
 
+  const [selectedCurrency, setSelectedCurrency] = useState(preferredCurrency);
   const [period, setPeriod] = useState('current_month');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
@@ -62,6 +63,13 @@ export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    setSelectedCurrency(preferredCurrency);
+  }, [preferredCurrency]);
+
+  const currency = summaryData?.currency || selectedCurrency;
+  const availableCurrencies = summaryData?.availableCurrencies || [currency];
+
   const loadDashboard = useCallback(async () => {
     if (period === 'custom' && (!appliedCustom.startDate || !appliedCustom.endDate)) {
       return;
@@ -71,15 +79,20 @@ export default function OverviewPage() {
     setError('');
     const params =
       period === 'custom'
-        ? { period: 'custom', startDate: appliedCustom.startDate, endDate: appliedCustom.endDate }
-        : { period };
+        ? {
+            period: 'custom',
+            currency: selectedCurrency,
+            startDate: appliedCustom.startDate,
+            endDate: appliedCustom.endDate,
+          }
+        : { period, currency: selectedCurrency };
 
     try {
       const [sumRes, trendRes, catRes, recentRes] = await Promise.all([
         getDashboardSummary(params),
         getDashboardTrends(params),
         getDashboardCategoryBreakdown(params),
-        getRecentTransactions(6),
+        getRecentTransactions(6, selectedCurrency),
       ]);
 
       setSummaryData(sumRes.data || null);
@@ -91,7 +104,7 @@ export default function OverviewPage() {
     } finally {
       setLoading(false);
     }
-  }, [period, appliedCustom]);
+  }, [period, appliedCustom, selectedCurrency]);
 
   useEffect(() => {
     loadDashboard();
@@ -140,6 +153,21 @@ export default function OverviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {availableCurrencies.length > 1 && (
+            <select
+              aria-label="Reporting currency"
+              value={selectedCurrency}
+              onChange={(e) => setSelectedCurrency(e.target.value)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              {availableCurrencies.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          )}
+
           <div className="relative flex items-center">
             <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
             <select

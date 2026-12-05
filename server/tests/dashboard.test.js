@@ -188,4 +188,50 @@ describe('Milestone 4: Financial Dashboard Analytics', () => {
     assert.equal(resB.body.data.totals.totalExpenseMinor, 0);
     assert.equal(resB.body.data.insights.length, 0);
   });
+
+  it('separates mixed currencies and computes savings goal totals across all goals beyond 5', async () => {
+    // Add a USD transaction — must NOT mix into INR totals
+    await Transaction.create({
+      userId: userAId,
+      title: 'US Freelance Payout',
+      amountMinor: 50000, // $500.00
+      currency: 'USD',
+      type: 'income',
+      category: 'Freelance',
+      transactionDate: currentMonthDate,
+    });
+
+    // Add 5 more INR goals (total 6 INR goals) so totals exceed the 5-item widget cap
+    await SavingsGoal.insertMany(
+      Array.from({ length: 5 }, (_, idx) => ({
+        userId: userAId,
+        name: `Extra Goal ${idx + 1}`,
+        targetAmountMinor: 1000000,
+        currentAmountMinor: 500000,
+        currency: 'INR',
+        targetDate: new Date(Date.UTC(curY + 1, idx + 1, 1)),
+      }))
+    );
+
+    const inrRes = await agentA.get('/api/dashboard/summary?period=current_month');
+    assert.equal(inrRes.status, 200);
+    assert.equal(inrRes.body.data.currency, 'INR');
+    assert.deepEqual(inrRes.body.data.availableCurrencies, ['INR', 'USD']);
+    // INR income remains ₹1,00,000 (unchanged by $500 USD transaction)
+    assert.equal(inrRes.body.data.totals.totalIncomeMinor, 10000000);
+
+    // Savings overview totals reflect all 6 goals, while widget preview returns 5
+    const { savingsOverview } = inrRes.body.data;
+    assert.equal(savingsOverview.goalCount, 6);
+    assert.equal(savingsOverview.goals.length, 5);
+    assert.equal(savingsOverview.totalTargetMinor, 15000000);
+    assert.equal(savingsOverview.totalSavedMinor, 6500000);
+
+    // USD dashboard query returns only USD totals
+    const usdRes = await agentA.get('/api/dashboard/summary?period=current_month&currency=USD');
+    assert.equal(usdRes.status, 200);
+    assert.equal(usdRes.body.data.currency, 'USD');
+    assert.equal(usdRes.body.data.totals.totalIncomeMinor, 50000);
+    assert.equal(usdRes.body.data.totals.totalExpenseMinor, 0);
+  });
 });
