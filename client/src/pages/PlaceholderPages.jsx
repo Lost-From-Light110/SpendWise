@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import {
-  PieChart,
-  Target,
   Repeat,
   BarChart3,
   Sparkles,
@@ -14,39 +12,6 @@ import {
 import MilestonePlaceholder from '../components/MilestonePlaceholder';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-
-export function BudgetsPage() {
-  return (
-    <MilestonePlaceholder
-      icon={PieChart}
-      milestone="Milestone 6"
-      title="Monthly Budgets"
-      description="Set monthly spending limits per category, track utilisation in real time with progress bars, and receive alerts when approaching or exceeding budgets."
-      features={[
-        'Category-wise monthly limits',
-        'Real-time spending progress bars',
-        'Configurable warning thresholds',
-        'In-app budget alerts',
-      ]}
-    />
-  );
-}
-
-export function SavingsGoalsPage() {
-  return (
-    <MilestonePlaceholder
-      icon={Target}
-      milestone="Milestone 6"
-      title="Savings Goals"
-      description="Create financial targets such as an emergency fund, laptop, or vacation and monitor progress toward your deadlines."
-      features={[
-        'Custom savings targets & deadlines',
-        'Manual progress updates',
-        'Remaining amount & completion tracking',
-      ]}
-    />
-  );
-}
 
 export function RecurringExpensesPage() {
   return (

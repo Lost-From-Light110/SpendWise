@@ -7,9 +7,9 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import OverviewPage from './pages/OverviewPage';
 import TransactionsPage from './pages/TransactionsPage';
+import BudgetsPage from './pages/BudgetsPage';
+import SavingsGoalsPage from './pages/SavingsGoalsPage';
 import {
-  BudgetsPage,
-  SavingsGoalsPage,
   RecurringExpensesPage,
   ReportsPage,
   AIInsightsPage,
