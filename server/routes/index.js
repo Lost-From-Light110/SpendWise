@@ -9,6 +9,7 @@ import budgetRoutes from './budgetRoutes.js';
 import goalRoutes from './goalRoutes.js';
 import recurringRoutes from './recurringRoutes.js';
 import aiRoutes from './aiRoutes.js';
+import reportRoutes from './reportRoutes.js';
 
 const router = Router();
 
@@ -22,5 +23,6 @@ router.use('/budgets', budgetRoutes);
 router.use('/goals', goalRoutes);
 router.use('/recurring', recurringRoutes);
 router.use('/ai', aiRoutes);
+router.use('/reports', reportRoutes);
 
 export default router;

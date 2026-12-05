@@ -1,32 +1,13 @@
 import { useState } from 'react';
 import {
-  BarChart3,
   Monitor,
   Sun,
   Moon,
   CheckCircle2,
   Loader2,
 } from 'lucide-react';
-import MilestonePlaceholder from '../components/MilestonePlaceholder';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
-
-export function ReportsPage() {
-  return (
-    <MilestonePlaceholder
-      icon={BarChart3}
-      milestone="Milestone 9"
-      title="Reports & Analytics"
-      description="Analyse monthly income vs expenses, category trends, savings trajectories, and export reports to CSV or PDF."
-      features={[
-        'Monthly income & expense reports',
-        'Category breakdown & comparisons',
-        'Interactive Recharts visualisations',
-        'CSV & PDF report exports',
-      ]}
-    />
-  );
-}
 
 export function SettingsPage() {
   const { preference, systemScheme, setPreference } = useTheme();

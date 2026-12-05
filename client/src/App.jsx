@@ -11,10 +11,8 @@ import BudgetsPage from './pages/BudgetsPage';
 import SavingsGoalsPage from './pages/SavingsGoalsPage';
 import RecurringExpensesPage from './pages/RecurringExpensesPage';
 import AIInsightsPage from './pages/AIInsightsPage';
-import {
-  ReportsPage,
-  SettingsPage,
-} from './pages/PlaceholderPages';
+import ReportsPage from './pages/ReportsPage';
+import { SettingsPage } from './pages/PlaceholderPages';
 
 export default function App() {
   return (
