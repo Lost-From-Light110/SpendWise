@@ -146,13 +146,13 @@ export default function ReportsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
           {availableCurrencies.length > 1 && (
             <select
               aria-label="Report currency"
               value={selectedCurrency}
               onChange={(e) => setSelectedCurrency(e.target.value)}
-              className="aurora-input px-3 py-2 text-sm font-medium"
+              className="aurora-input w-full px-3 py-2 text-sm font-medium sm:w-auto"
             >
               {availableCurrencies.map((code) => (
                 <option key={code} value={code}>
@@ -168,7 +168,7 @@ export default function ReportsPage() {
               aria-label="Report period"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="aurora-input py-2 pr-3 pl-9 text-sm font-medium"
+              className="aurora-input w-full py-2 pr-3 pl-9 text-sm font-medium sm:w-auto"
             >
               {PERIODS.map((p) => (
                 <option key={p.key} value={p.key}>
@@ -224,12 +224,12 @@ export default function ReportsPage() {
           </span>
           <span>Export Financial Data ({monthly?.period?.label || 'Selected Period'})</span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <button
             type="button"
             disabled={Boolean(exporting)}
             onClick={() => handleExport('csv', 'transactions')}
-            className="aurora-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+            className="aurora-btn-secondary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50 sm:w-auto"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-teal-500" />
             <span>{exporting === 'csv-transactions' ? 'Exporting...' : 'Transactions CSV'}</span>
@@ -239,7 +239,7 @@ export default function ReportsPage() {
             type="button"
             disabled={Boolean(exporting)}
             onClick={() => handleExport('csv', 'summary')}
-            className="aurora-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
+            className="aurora-btn-secondary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-50 sm:w-auto"
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-cyan-500" />
             <span>{exporting === 'csv-summary' ? 'Exporting...' : 'Summary CSV'}</span>
@@ -249,7 +249,7 @@ export default function ReportsPage() {
             type="button"
             disabled={Boolean(exporting)}
             onClick={() => handleExport('pdf', 'summary')}
-            className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
+            className="aurora-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50 sm:w-auto"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>{exporting === 'pdf-summary' ? 'Generating PDF...' : 'Download PDF Report'}</span>

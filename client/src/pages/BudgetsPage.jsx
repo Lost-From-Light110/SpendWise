@@ -238,12 +238,12 @@ export default function BudgetsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
           <select
             aria-label="Select month"
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
-            className="aurora-input px-3 py-2 text-sm font-medium"
+            className="aurora-input w-full px-3 py-2 text-xs font-medium sm:w-auto sm:text-sm"
           >
             {MONTHS.map((label, idx) => (
               <option key={label} value={idx + 1}>
@@ -256,7 +256,7 @@ export default function BudgetsPage() {
             aria-label="Select year"
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            className="aurora-input px-3 py-2 text-sm font-medium"
+            className="aurora-input w-full px-3 py-2 text-xs font-medium sm:w-auto sm:text-sm"
           >
             {yearOptions.map((yr) => (
               <option key={yr} value={yr}>
@@ -268,7 +268,7 @@ export default function BudgetsPage() {
           <button
             type="button"
             onClick={() => setShowThresholds((p) => !p)}
-            className="aurora-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold"
+            className="aurora-btn-secondary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold sm:w-auto sm:px-3.5 sm:text-sm"
           >
             <SlidersHorizontal className="h-4 w-4 text-violet-500" />
             <span>Thresholds</span>
@@ -277,7 +277,7 @@ export default function BudgetsPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold"
+            className="aurora-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold sm:w-auto sm:px-4 sm:text-sm"
           >
             <Plus className="h-4 w-4" />
             <span>Create Budget</span>

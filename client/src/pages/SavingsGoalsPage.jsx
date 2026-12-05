@@ -209,7 +209,7 @@ export default function SavingsGoalsPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
+          className="aurora-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           <span>New Goal</span>

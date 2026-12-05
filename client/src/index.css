@@ -317,6 +317,9 @@
    ========================================================================== */
 dialog {
   opacity: 0;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   background: var(--bg-surface-solid);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);

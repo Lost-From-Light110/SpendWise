@@ -188,11 +188,11 @@ export default function TransactionsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:items-center">
           <button
             type="button"
             onClick={() => setCsvModalOpen(true)}
-            className="aurora-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+            className="aurora-btn-secondary inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold sm:px-4 sm:text-sm"
           >
             <Upload className="h-4 w-4 text-violet-500" />
             <span>Import CSV</span>
@@ -204,10 +204,10 @@ export default function TransactionsPage() {
               setEditingTx(null);
               setModalOpen(true);
             }}
-            className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
+            className="aurora-btn-primary inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold sm:px-4 sm:text-sm"
           >
             <Plus className="h-4 w-4" />
-            <span>Add Transaction</span>
+            <span>Add Entry</span>
           </button>
         </div>
       </div>
@@ -404,7 +404,75 @@ export default function TransactionsPage() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            {/* Mobile Card List (phones) */}
+            <div className="divide-y md:hidden" style={{ borderColor: 'var(--border-subtle)' }}>
+              {transactions.map((tx) => {
+                const isIncome = tx.type === 'income';
+                return (
+                  <div
+                    key={tx._id}
+                    className="space-y-2.5 p-4"
+                    style={{ borderColor: 'var(--border-subtle)' }}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-aurora-primary">{tx.title}</p>
+                        {tx.description && (
+                          <p className="mt-0.5 truncate text-xs text-aurora-muted">
+                            {tx.description}
+                          </p>
+                        )}
+                      </div>
+                      <span
+                        className={`font-display tabular-nums shrink-0 text-sm font-bold ${
+                          isIncome
+                            ? 'text-teal-600 dark:text-teal-300'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {isIncome ? '+' : '-'}
+                        {formatMinorCurrency(tx.amountMinor, tx.currency || currency)}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-aurora-muted">
+                        <span className="rounded-full bg-violet-500/12 px-2.5 py-0.5 font-semibold text-violet-700 dark:text-violet-300">
+                          {tx.category}
+                        </span>
+                        <span>{formatTransactionDate(tx.transactionDate, timezone)}</span>
+                        <span>· {tx.paymentMethod}</span>
+                      </div>
+
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingTx(tx);
+                            setModalOpen(true);
+                          }}
+                          className="rounded-lg p-1.5 text-aurora-muted hover:bg-violet-500/12 hover:text-violet-600"
+                          aria-label={`Edit ${tx.title}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(tx)}
+                          className="rounded-lg p-1.5 text-aurora-muted hover:bg-rose-500/12 hover:text-rose-500"
+                          aria-label={`Delete ${tx.title}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop & Tablet Table */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <thead
                   className="border-b text-xs font-bold tracking-wider text-aurora-muted uppercase"

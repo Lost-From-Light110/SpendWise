@@ -52,14 +52,14 @@ export default function Sidebar({ isOpen, onClose }) {
         />
       )}
 
-      <div className="lg:sticky lg:top-0 lg:h-screen lg:p-4 lg:pr-1">
+      <div className="lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:p-4 lg:pr-1">
         <aside
           style={{
             background: 'var(--bg-sidebar)',
             borderColor: 'var(--border-subtle)',
             boxShadow: 'var(--shadow-card)',
           }}
-          className={`fixed inset-y-0 left-0 z-40 flex h-full w-68 flex-col border-r backdrop-blur-2xl transition-transform duration-300 ease-out lg:static lg:w-64 lg:translate-x-0 lg:rounded-3xl lg:border ${
+          className={`fixed inset-y-0 left-0 z-40 flex h-full w-68 max-w-[85vw] flex-col border-r backdrop-blur-2xl transition-transform duration-300 ease-out lg:static lg:w-64 lg:max-w-none lg:translate-x-0 lg:rounded-3xl lg:border ${
             isOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >

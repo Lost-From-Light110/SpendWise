@@ -125,7 +125,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid max-w-xl grid-cols-3 gap-3">
+        <div className="mt-4 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
           {themeOptions.map(({ value, label, icon: Icon }) => {
             const active = preference === value;
             return (
@@ -134,12 +134,12 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => setPreference(value)}
                 aria-pressed={active}
-                className={`flex flex-col items-center gap-2 rounded-2xl px-3 py-3.5 text-sm font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl px-2 py-3 text-center font-semibold transition-all sm:gap-2 sm:px-3 sm:py-3.5 ${
                   active ? 'aurora-btn-primary' : 'aurora-btn-secondary'
                 }`}
               >
-                <Icon className="h-5 w-5" />
-                <span className="text-xs sm:text-sm">{label}</span>
+                <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+                <span className="text-[11px] leading-tight sm:text-sm">{label}</span>
               </button>
             );
           })}
@@ -268,12 +268,12 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        <form onSubmit={handleAddCategory} className="mt-4 flex flex-wrap items-center gap-2.5">
+        <form onSubmit={handleAddCategory} className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <select
             aria-label="Category type"
             value={newCatType}
             onChange={(e) => setNewCatType(e.target.value)}
-            className="aurora-input px-3 py-2 text-sm"
+            className="aurora-input w-full px-3 py-2 text-sm sm:w-auto"
           >
             <option value="expense">Expense</option>
             <option value="income">Income</option>
@@ -283,12 +283,12 @@ export default function SettingsPage() {
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
             placeholder="New category name (e.g. Pet Care)"
-            className="aurora-input min-w-[220px] flex-1 px-3.5 py-2 text-sm"
+            className="aurora-input min-w-0 flex-1 px-3.5 py-2 text-sm"
           />
           <button
             type="submit"
             disabled={addingCat}
-            className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
+            className="aurora-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60 sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             <span>Add</span>

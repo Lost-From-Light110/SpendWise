@@ -237,7 +237,7 @@ export default function RecurringExpensesPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
+          className="aurora-btn-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           <span>Add Recurring</span>
@@ -379,7 +379,86 @@ export default function RecurringExpensesPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Card List */}
+            <div className="divide-y md:hidden" style={{ borderColor: 'var(--border-subtle)' }}>
+              {filteredItems.map((item) => (
+                <div
+                  key={item._id}
+                  className={`space-y-2.5 p-4 ${!item.isActive ? 'opacity-65' : ''}`}
+                  style={{ borderColor: 'var(--border-subtle)' }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-bold text-aurora-primary">
+                          {item.title}
+                        </p>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            item.isActive
+                              ? 'bg-teal-500/14 text-teal-700 dark:text-teal-300'
+                              : 'bg-violet-500/10 text-aurora-muted'
+                          }`}
+                        >
+                          {item.isActive ? 'Active' : 'Paused'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs capitalize text-aurora-muted">
+                        {item.frequency} · Next {formatTransactionDate(item.nextExpectedDate, timezone)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-display tabular-nums text-sm font-bold text-aurora-primary">
+                        {formatMinorCurrency(item.amountMinor, currency)}
+                      </p>
+                      <p className="tabular-nums text-[11px] text-aurora-muted">
+                        {formatMinorCurrency(item.estimatedMonthlyMinor, currency)}/mo
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-violet-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">
+                      {item.category}
+                    </span>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleActive(item)}
+                        className="rounded-lg p-1.5 text-aurora-muted hover:bg-violet-500/12 hover:text-violet-600"
+                        aria-label={item.isActive ? `Pause ${item.title}` : `Resume ${item.title}`}
+                      >
+                        {item.isActive ? (
+                          <PauseCircle className="h-4 w-4" />
+                        ) : (
+                          <PlayCircle className="h-4 w-4" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        className="rounded-lg p-1.5 text-aurora-muted hover:bg-violet-500/12 hover:text-violet-600"
+                        aria-label={`Edit ${item.title}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(item)}
+                        className="rounded-lg p-1.5 text-aurora-muted hover:bg-rose-500/12 hover:text-rose-500"
+                        aria-label={`Delete ${item.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead
                 className="border-b text-xs font-bold tracking-wider text-aurora-muted uppercase"
@@ -475,6 +554,7 @@ export default function RecurringExpensesPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

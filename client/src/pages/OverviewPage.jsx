@@ -142,53 +142,53 @@ export default function OverviewPage() {
   return (
     <div className="space-y-6">
       {/* Aurora Hero Balance Banner */}
-      <section className="aurora-hero rounded-3xl p-6 text-white sm:p-7">
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
+      <section className="aurora-hero rounded-2xl p-4 text-white sm:rounded-3xl sm:p-7">
+        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-cyan-200 ring-1 ring-white/25 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5" />
                 {summaryData?.period?.label || 'Current Month'}
               </span>
               <span className="rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-violet-100">
-                {totals.transactionCount} transactions · {currency}
+                {totals.transactionCount} txns · {currency}
               </span>
             </div>
 
-            <p className="mt-4 text-sm font-medium text-violet-100/85">
+            <p className="mt-3.5 text-xs font-medium text-violet-100/85 sm:mt-4 sm:text-sm">
               Good to see you, {firstName} — Net Savings
             </p>
-            <h2 className="font-display tabular-nums mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h2 className="font-display tabular-nums mt-1 break-words text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
               {formatMinorCurrency(totals.netSavingsMinor, currency)}
             </h2>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
-              <div className="flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-teal-400/25 text-teal-200">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <div className="flex min-w-0 items-center gap-2 rounded-xl bg-white/12 px-2.5 py-2 ring-1 ring-white/15 backdrop-blur-md sm:px-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-teal-400/25 text-teal-200">
                   <ArrowDownLeft className="h-3.5 w-3.5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <span className="block text-[10px] text-violet-200">Income</span>
-                  <span className="font-display tabular-nums font-semibold text-white">
+                  <span className="font-display tabular-nums block truncate font-semibold text-white">
                     {formatMinorCurrency(totals.totalIncomeMinor, currency)}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-400/25 text-rose-200">
+              <div className="flex min-w-0 items-center gap-2 rounded-xl bg-white/12 px-2.5 py-2 ring-1 ring-white/15 backdrop-blur-md sm:px-3">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-400/25 text-rose-200">
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <span className="block text-[10px] text-violet-200">Expenses</span>
-                  <span className="font-display tabular-nums font-semibold text-white">
+                  <span className="font-display tabular-nums block truncate font-semibold text-white">
                     {formatMinorCurrency(totals.totalExpenseMinor, currency)}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-400/25 text-cyan-200">
+              <div className="col-span-2 flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md sm:col-span-1">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-400/25 text-cyan-200">
                   <Percent className="h-3.5 w-3.5" />
                 </span>
                 <div>
@@ -202,13 +202,13 @@ export default function OverviewPage() {
           </div>
 
           {/* Right Controls inside Hero */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
             {availableCurrencies.length > 1 && (
               <select
                 aria-label="Reporting currency"
                 value={selectedCurrency}
                 onChange={(e) => setSelectedCurrency(e.target.value)}
-                className="rounded-xl border border-white/25 bg-white/15 px-3 py-2.5 text-xs font-semibold text-white backdrop-blur-md focus:outline-none [&>option]:text-slate-900"
+                className="w-full rounded-xl border border-white/25 bg-white/15 px-3 py-2.5 text-xs font-semibold text-white backdrop-blur-md focus:outline-none sm:w-auto [&>option]:text-slate-900"
               >
                 {availableCurrencies.map((code) => (
                   <option key={code} value={code}>
@@ -224,7 +224,7 @@ export default function OverviewPage() {
                 aria-label="Reporting period"
                 value={period}
                 onChange={(e) => setPeriod(e.target.value)}
-                className="rounded-xl border border-white/25 bg-white/15 py-2.5 pr-3 pl-9 text-xs font-semibold text-white backdrop-blur-md focus:outline-none [&>option]:text-slate-900"
+                className="w-full rounded-xl border border-white/25 bg-white/15 py-2.5 pr-3 pl-9 text-xs font-semibold text-white backdrop-blur-md focus:outline-none sm:w-auto [&>option]:text-slate-900"
               >
                 {PERIOD_OPTIONS.map((opt) => (
                   <option key={opt.key} value={opt.key}>
@@ -236,7 +236,7 @@ export default function OverviewPage() {
 
             <Link
               to="/transactions"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-violet-900 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-violet-50 active:scale-95"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-violet-900 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-violet-50 active:scale-95 sm:w-auto"
             >
               <Plus className="h-4 w-4" />
               <span>Add Transaction</span>
@@ -532,7 +532,7 @@ export default function OverviewPage() {
                             : 'from-indigo-500 via-violet-500 to-cyan-400';
                     return (
                       <div key={item._id}>
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
                           <span className="font-semibold text-aurora-primary">{item.category}</span>
                           <span className="tabular-nums text-aurora-muted">
                             {formatMinorCurrency(item.spentMinor, currency)} /{' '}
@@ -581,7 +581,7 @@ export default function OverviewPage() {
                 <div className="space-y-4">
                   {savings.goals.map((goal) => (
                     <div key={goal._id}>
-                      <div className="flex items-center justify-between text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
                         <span className="font-semibold text-aurora-primary">{goal.name}</span>
                         <span className="tabular-nums text-aurora-muted">
                           {formatMinorCurrency(goal.currentAmountMinor, currency)} /{' '}

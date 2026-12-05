@@ -28,23 +28,23 @@ export default function TopNav({ onMenuClick, health }) {
         borderColor: 'var(--border-subtle)',
         boxShadow: 'var(--shadow-card)',
       }}
-      className="sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 backdrop-blur-2xl sm:px-6 lg:top-4 lg:rounded-2xl lg:border"
+      className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b px-3 backdrop-blur-2xl sm:h-16 sm:px-6 lg:top-4 lg:rounded-2xl lg:border"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <button
           type="button"
           onClick={onMenuClick}
-          className="rounded-xl p-2 text-aurora-secondary hover:bg-violet-500/10 hover:text-aurora-primary lg:hidden"
+          className="shrink-0 rounded-xl p-2 text-aurora-secondary hover:bg-violet-500/10 hover:text-aurora-primary lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-lg font-bold tracking-tight text-aurora-primary sm:text-xl">
+        <div className="flex min-w-0 items-center gap-3">
+          <h1 className="font-display truncate text-base font-bold tracking-tight text-aurora-primary sm:text-xl">
             {currentNav.label}
           </h1>
-          <span className="hidden rounded-full bg-violet-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300 sm:inline-block">
+          <span className="hidden shrink-0 rounded-full bg-violet-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300 sm:inline-block">
             {todayLabel}
           </span>
         </div>

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +8,29 @@ const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 export default function GoogleAuthButton({ onSuccess, onError, text = 'continue_with' }) {
   const { resolvedTheme } = useTheme();
   const { loginWithGoogle } = useAuth();
+  const containerRef = useRef(null);
+  const [buttonWidth, setButtonWidth] = useState(280);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+
+    const updateWidth = () => {
+      const available = Math.floor(el.getBoundingClientRect().width);
+      if (available > 0) {
+        setButtonWidth(Math.min(340, Math.max(220, available)));
+      }
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateWidth);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   if (!GOOGLE_CLIENT_ID) {
     return null;
@@ -25,8 +49,8 @@ export default function GoogleAuthButton({ onSuccess, onError, text = 'continue_
         <div className="w-full border-t" style={{ borderColor: 'var(--border-subtle)' }} />
       </div>
 
-      <div className="mt-4 flex justify-center">
-        <div className="inline-flex overflow-hidden rounded-full [color-scheme:light]">
+      <div ref={containerRef} className="mt-4 flex w-full justify-center">
+        <div className="inline-flex max-w-full overflow-hidden rounded-full [color-scheme:light]">
           <GoogleLogin
             onSuccess={async (credentialResponse) => {
               if (!credentialResponse?.credential) {
@@ -49,7 +73,7 @@ export default function GoogleAuthButton({ onSuccess, onError, text = 'continue_
             size="large"
             shape="pill"
             text={text}
-            width="340"
+            width={String(buttonWidth)}
           />
         </div>
       </div>

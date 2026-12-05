@@ -95,11 +95,11 @@ export default function AuthShell({ title, subtitle, children }) {
       </div>
 
       {/* Right Glass Form Panel */}
-      <div className="relative flex flex-1 flex-col items-center justify-center p-6 sm:p-10">
+      <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-14 sm:p-10">
         <button
           type="button"
           onClick={toggleTheme}
-          className="aurora-btn-secondary absolute top-5 right-5 flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-semibold"
+          className="aurora-btn-secondary absolute top-4 right-4 flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-semibold sm:top-5 sm:right-5"
           aria-label={
             resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
           }
@@ -119,7 +119,7 @@ export default function AuthShell({ title, subtitle, children }) {
 
         <div className="animate-page-enter w-full max-w-md">
           {/* Mobile brand header */}
-          <div className="mb-7 flex items-center gap-3 lg:hidden">
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/35">
               <Wallet className="h-5 w-5" />
             </div>
@@ -128,7 +128,7 @@ export default function AuthShell({ title, subtitle, children }) {
             </span>
           </div>
 
-          <div className="aurora-card p-7 sm:p-8">
+          <div className="aurora-card p-5 sm:p-8">
             <h2 className="font-display text-2xl font-bold tracking-tight text-aurora-primary">
               {title}
             </h2>

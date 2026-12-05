@@ -114,14 +114,14 @@ export default function AIInsightsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2.5">
           <div className="relative flex items-center">
             <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-violet-500" />
             <select
               aria-label="Analysis period"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="aurora-input py-2 pr-3 pl-9 text-sm font-medium"
+              className="aurora-input w-full py-2 pr-3 pl-9 text-sm font-medium sm:w-auto"
             >
               {PERIODS.map((p) => (
                 <option key={p.key} value={p.key}>
@@ -135,7 +135,7 @@ export default function AIInsightsPage() {
             type="button"
             disabled={generating}
             onClick={handleGenerateInsights}
-            className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+            className="aurora-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60 sm:w-auto"
           >
             {generating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -321,19 +321,19 @@ export default function AIInsightsPage() {
             e.preventDefault();
             handleAsk();
           }}
-          className="mt-5 flex gap-2.5"
+          className="mt-5 flex flex-col gap-2.5 sm:flex-row"
         >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a question like: How much did I spend on food?"
-            className="aurora-input flex-1 px-4 py-2.5 text-sm"
+            className="aurora-input min-w-0 flex-1 px-4 py-2.5 text-sm"
           />
           <button
             type="submit"
             disabled={asking || question.trim().length < 3}
-            className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+            className="aurora-btn-primary inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50 sm:w-auto"
           >
             {asking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span>Ask</span>

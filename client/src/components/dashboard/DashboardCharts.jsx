@@ -111,9 +111,9 @@ export function IncomeExpenseBarChart({ trends = [], currency = 'INR' }) {
           subtitle="Record income and expense transactions to visualise your monthly comparison."
         />
       ) : (
-        <div className="h-64 w-full">
+        <div className="h-60 w-full min-w-0 sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <BarChart data={chartData} margin={{ top: 8, right: 6, left: -16, bottom: 0 }}>
               <defs>
                 <linearGradient id="auroraIncomeGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#2dd4bf" />
@@ -274,9 +274,9 @@ export function SpendingTrendChart({ trends = [], currency = 'INR' }) {
           subtitle="Add transactions across dates to see your spending and savings trajectory."
         />
       ) : (
-        <div className="h-60 w-full">
+        <div className="h-56 w-full min-w-0 sm:h-60">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 6, left: -16, bottom: 0 }}>
               <defs>
                 <linearGradient id="auroraAreaExpense" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3} />
