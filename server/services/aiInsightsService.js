@@ -286,17 +286,32 @@ export async function generateFinancialInsights(ctx, providerOverride = null) {
       return buildRuleBasedInsights(ctx);
     }
 
+    const categoryChangeMap = new Map(
+      ctx.categoryComparisons.map((c) => [c.category.toLowerCase(), c.changePercentage ?? 0])
+    );
+    const budgetPctMap = new Map(
+      ctx.budgetUtilisation.items.map((b) => [b.category.toLowerCase(), Math.round(b.percentage)])
+    );
+
     return {
       summary: parsed.summary.trim(),
       observations: parsed.observations
         .filter((o) => o && typeof o.description === 'string')
-        .map((o) => ({
-          category: String(o.category || 'General'),
-          changePercentage: Number.isFinite(Number(o.changePercentage))
-            ? Number(o.changePercentage)
-            : 0,
-          description: o.description.trim(),
-        })),
+        .map((o) => {
+          const cat = String(o.category || 'General').trim();
+          const key = cat.toLowerCase();
+          // Ground changePercentage strictly in backend-calculated figures (never LLM-invented)
+          const verifiedChange = categoryChangeMap.has(key)
+            ? categoryChangeMap.get(key)
+            : budgetPctMap.has(key)
+              ? budgetPctMap.get(key)
+              : 0;
+          return {
+            category: cat,
+            changePercentage: verifiedChange,
+            description: o.description.trim(),
+          };
+        }),
       recommendations: parsed.recommendations
         .filter((r) => typeof r === 'string' && r.trim())
         .map((r) => r.trim()),
@@ -412,7 +427,53 @@ export function buildRuleBasedAnswer(question, ctx) {
 }
 
 /**
+ * Builds backend-verified supporting facts strictly from MongoDB aggregates.
+ */
+function buildVerifiedSupportingFacts(question, ctx) {
+  const q = String(question || '').toLowerCase();
+  const facts = [];
+
+  const matchedCat = ctx.categoryComparisons.find((c) => {
+    const words = c.category.toLowerCase().split(/[\s&]+/).filter((w) => w.length > 2);
+    return words.some((w) => q.includes(w));
+  });
+  if (matchedCat) {
+    facts.push(
+      `${matchedCat.category}: ${matchedCat.amountFormatted} (${matchedCat.percentageOfSpending}% share)`
+    );
+  }
+
+  if (q.includes('recurring') || q.includes('subscription')) {
+    facts.push(
+      `Active recurring (${ctx.recurringSummary.activeCount}): ${ctx.recurringSummary.estimatedMonthlyFormatted}/mo`
+    );
+  }
+
+  if (q.includes('compare') || q.includes('last month') || q.includes('previous') || q.includes('increase')) {
+    facts.push(`Current expenses: ${ctx.totals.expenseFormatted}`);
+    facts.push(`Previous expenses: ${ctx.previousTotals.expenseFormatted}`);
+  }
+
+  if (q.includes('save') || q.includes('saving')) {
+    facts.push(`Net savings: ${ctx.totals.netSavingsFormatted} (${ctx.totals.savingsRate}%)`);
+    facts.push(`Avg monthly savings: ${ctx.avgMonthlySavingsFormatted}`);
+  }
+
+  if (facts.length === 0) {
+    facts.push(`Income: ${ctx.totals.incomeFormatted}`);
+    facts.push(`Expenses: ${ctx.totals.expenseFormatted}`);
+    if (ctx.categoryComparisons[0]) {
+      const top = ctx.categoryComparisons[0];
+      facts.push(`Top category: ${top.category} (${top.amountFormatted})`);
+    }
+  }
+
+  return facts;
+}
+
+/**
  * Natural-language finance assistant backed by authoritative backend DB calculations.
+ * Sends ONLY anonymised category/frequency aggregates — never user-entered titles or descriptions.
  */
 export async function answerFinanceQuestion(question, ctx, providerOverride = null) {
   const provider = providerOverride || getAIProvider();
@@ -424,13 +485,24 @@ export async function answerFinanceQuestion(question, ctx, providerOverride = nu
     type: 'object',
     properties: {
       answer: { type: 'string' },
-      supportingFacts: {
-        type: 'array',
-        items: { type: 'string' },
-      },
     },
-    required: ['answer', 'supportingFacts'],
+    required: ['answer'],
   };
+
+  // Anonymise recurring expenses by category & frequency (never send user-entered titles)
+  const recurringByCatMap = new Map();
+  for (const r of ctx.recurringSummary.upcoming) {
+    const key = `${r.category}|${r.frequency}`;
+    const existing = recurringByCatMap.get(key) || {
+      category: r.category,
+      frequency: r.frequency,
+      count: 0,
+      totalMinor: 0,
+    };
+    existing.count += 1;
+    existing.totalMinor += r.amountMinor;
+    recurringByCatMap.set(key, existing);
+  }
 
   const contextPayload = {
     currency: ctx.currency,
@@ -450,10 +522,12 @@ export async function answerFinanceQuestion(question, ctx, providerOverride = nu
       transactions: c.count,
     })),
     recurringMonthlyTotal: ctx.recurringSummary.estimatedMonthlyFormatted,
-    topRecurring: ctx.recurringSummary.upcoming.map((r) => ({
-      title: r.title,
-      amount: formatMoneyForPrompt(r.amountMinor, ctx.currency),
+    activeRecurringCount: ctx.recurringSummary.activeCount,
+    recurringByCategory: Array.from(recurringByCatMap.values()).map((r) => ({
+      category: r.category,
       frequency: r.frequency,
+      count: r.count,
+      total: formatMoneyForPrompt(r.totalMinor, ctx.currency),
     })),
     budgets: ctx.budgetUtilisation.items.map((b) => ({
       category: b.category,
@@ -485,9 +559,8 @@ export async function answerFinanceQuestion(question, ctx, providerOverride = nu
 
     return {
       answer: parsed.answer.trim(),
-      supportingFacts: Array.isArray(parsed.supportingFacts)
-        ? parsed.supportingFacts.filter((f) => typeof f === 'string' && f.trim())
-        : [],
+      // Supporting facts are always supplied directly by the backend from verified DB figures
+      supportingFacts: buildVerifiedSupportingFacts(question, ctx),
       source: 'gemini',
     };
   } catch {

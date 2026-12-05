@@ -100,7 +100,7 @@ describe('Milestone 8: AI Insights, NL Q&A & Rule-Based Fallbacks', () => {
     assert.equal(ctx.anomalies[0].category, 'Food & Dining');
     assert.equal(ctx.anomalies[0].changePercentage, 50);
 
-    // 1. Valid Gemini provider
+    // 1. Valid Gemini provider — also verifies backend grounds/overrides hallucinated changePercentage
     const validProvider = {
       isAvailable: () => true,
       async generateStructuredJson() {
@@ -109,7 +109,7 @@ describe('Milestone 8: AI Insights, NL Q&A & Rule-Based Fallbacks', () => {
           observations: [
             {
               category: 'Food & Dining',
-              changePercentage: 50,
+              changePercentage: 999, // Hallucinated by LLM — backend must override with verified 50
               description: 'Food spending rose from ₹3,000 to ₹4,500.',
             },
           ],
@@ -120,6 +120,27 @@ describe('Milestone 8: AI Insights, NL Q&A & Rule-Based Fallbacks', () => {
     const validRes = await generateFinancialInsights(ctx, validProvider);
     assert.equal(validRes.source, 'gemini');
     assert.equal(validRes.observations[0].changePercentage, 50);
+
+    // 2. Privacy & grounding check on Q&A: recurring titles must NEVER appear in LLM prompt,
+    // and supportingFacts must come strictly from backend DB aggregates
+    let capturedPrompt = '';
+    const qaSpyProvider = {
+      isAvailable: () => true,
+      async generateStructuredJson({ prompt }) {
+        capturedPrompt = prompt;
+        return {
+          answer: 'Your recurring expenses total ₹649.00 per month.',
+        };
+      },
+    };
+    const qaOut = await answerFinanceQuestion(
+      'What are my recurring expenses?',
+      ctx,
+      qaSpyProvider
+    );
+    assert.equal(qaOut.source, 'gemini');
+    assert.equal(capturedPrompt.includes('Netflix'), false, 'Recurring title must not be sent to LLM');
+    assert.ok(qaOut.supportingFacts.some((f) => f.includes('649.00')));
 
     // 2. Malformed Gemini response -> rule-based fallback
     const malformedProvider = {
