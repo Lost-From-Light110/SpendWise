@@ -160,17 +160,20 @@ export default function TransactionModal({
           onClose();
         }
       }}
-      className="m-auto w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+      className="m-auto w-full max-w-lg rounded-3xl p-0"
     >
-      <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+      <div
+        className="flex items-center justify-between border-b px-6 py-4"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
+        <h2 className="font-display text-lg font-bold text-aurora-primary">
           {isEditing ? 'Edit Transaction' : 'Add Transaction'}
         </h2>
         <button
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          className="rounded-xl p-1.5 text-aurora-muted hover:bg-violet-500/10 hover:text-aurora-primary"
           aria-label="Close modal"
         >
           <X className="h-5 w-5" />
@@ -181,22 +184,22 @@ export default function TransactionModal({
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300"
+            className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-500/12 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-200"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Income / Expense segmented toggle */}
-        <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="aurora-panel grid grid-cols-2 gap-1.5 p-1">
           <button
             type="button"
             onClick={() => handleTypeChange('expense')}
-            className={`rounded-md py-2 text-sm font-semibold transition-colors ${
+            className={`rounded-xl py-2 text-sm font-semibold transition-all ${
               form.type === 'expense'
-                ? 'bg-white text-rose-600 shadow-xs dark:bg-slate-900 dark:text-rose-400'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25'
+                : 'text-aurora-secondary hover:text-aurora-primary'
             }`}
           >
             Expense
@@ -204,10 +207,10 @@ export default function TransactionModal({
           <button
             type="button"
             onClick={() => handleTypeChange('income')}
-            className={`rounded-md py-2 text-sm font-semibold transition-colors ${
+            className={`rounded-xl py-2 text-sm font-semibold transition-all ${
               form.type === 'income'
-                ? 'bg-white text-emerald-600 shadow-xs dark:bg-slate-900 dark:text-emerald-400'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-md shadow-teal-500/25'
+                : 'text-aurora-secondary hover:text-aurora-primary'
             }`}
           >
             Income
@@ -216,10 +219,7 @@ export default function TransactionModal({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label
-              htmlFor="tx-title"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <label htmlFor="tx-title" className="block text-xs font-semibold text-aurora-secondary uppercase">
               Title *
             </label>
             <input
@@ -229,15 +229,12 @@ export default function TransactionModal({
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
               placeholder={form.type === 'income' ? 'e.g. Monthly Salary' : 'e.g. Swiggy Dinner'}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="tx-amount"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <label htmlFor="tx-amount" className="block text-xs font-semibold text-aurora-secondary uppercase">
               Amount ({currency}) *
             </label>
             <input
@@ -248,15 +245,12 @@ export default function TransactionModal({
               value={form.amount}
               onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value }))}
               placeholder="0.00"
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input tabular-nums mt-1.5 block w-full px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label
-              htmlFor="tx-date"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <label htmlFor="tx-date" className="block text-xs font-semibold text-aurora-secondary uppercase">
               Date *
             </label>
             <input
@@ -265,22 +259,19 @@ export default function TransactionModal({
               required
               value={form.transactionDate}
               onChange={(e) => setForm((p) => ({ ...p, transactionDate: e.target.value }))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <label
-                htmlFor="tx-category"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-              >
+              <label htmlFor="tx-category" className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Category *
               </label>
               <button
                 type="button"
                 onClick={() => setShowAddCategory((prev) => !prev)}
-                className="inline-flex items-center gap-0.5 text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Custom</span>
@@ -290,7 +281,7 @@ export default function TransactionModal({
               id="tx-category"
               value={form.category}
               onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1.5 block w-full px-3 py-2 text-sm"
             >
               {availableCategories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -301,17 +292,14 @@ export default function TransactionModal({
           </div>
 
           <div>
-            <label
-              htmlFor="tx-payment"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <label htmlFor="tx-payment" className="block text-xs font-semibold text-aurora-secondary uppercase">
               Payment Method
             </label>
             <select
               id="tx-payment"
               value={form.paymentMethod}
               onChange={(e) => setForm((p) => ({ ...p, paymentMethod: e.target.value }))}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1.5 block w-full px-3 py-2 text-sm"
             >
               {PAYMENT_METHODS.map((method) => (
                 <option key={method} value={method}>
@@ -322,19 +310,19 @@ export default function TransactionModal({
           </div>
 
           {showAddCategory && (
-            <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 sm:col-span-2 dark:border-slate-700 dark:bg-slate-800/60">
+            <div className="aurora-panel flex items-center gap-2 p-2.5 sm:col-span-2">
               <input
                 type="text"
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
                 placeholder={`New ${form.type} category name`}
-                className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                className="aurora-input flex-1 px-3 py-1.5 text-sm"
               />
               <button
                 type="button"
                 disabled={addingCategory}
                 onClick={handleCreateCategory}
-                className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="aurora-btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
               >
                 {addingCategory ? 'Adding...' : 'Add'}
               </button>
@@ -342,10 +330,7 @@ export default function TransactionModal({
           )}
 
           <div className="sm:col-span-2">
-            <label
-              htmlFor="tx-desc"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <label htmlFor="tx-desc" className="block text-xs font-semibold text-aurora-secondary uppercase">
               Description
             </label>
             <input
@@ -354,15 +339,12 @@ export default function TransactionModal({
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
               placeholder="Merchant or short summary"
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
             />
           </div>
 
           <div className="sm:col-span-2">
-            <label
-              htmlFor="tx-notes"
-              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <label htmlFor="tx-notes" className="block text-xs font-semibold text-aurora-secondary uppercase">
               Optional Notes
             </label>
             <textarea
@@ -371,24 +353,27 @@ export default function TransactionModal({
               value={form.notes}
               onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
               placeholder="Any extra details..."
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
             />
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div
+          className="flex justify-end gap-3 border-t pt-4"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
           <button
             type="button"
             disabled={submitting}
             onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="aurora-btn-secondary rounded-xl px-4 py-2 text-sm font-semibold"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{isEditing ? 'Save Changes' : 'Add Transaction'}</span>

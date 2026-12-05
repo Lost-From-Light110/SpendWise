@@ -90,9 +90,9 @@ export default function RegisterPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300"
+            className="flex items-start gap-2.5 rounded-xl border border-rose-400/40 bg-rose-500/12 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-200"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
             <span>{error}</span>
           </div>
         )}
@@ -100,7 +100,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="register-name"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="block text-xs font-semibold tracking-wide text-aurora-secondary uppercase"
           >
             Full name
           </label>
@@ -113,17 +113,17 @@ export default function RegisterPage() {
             value={form.name}
             onChange={handleChange}
             placeholder="Alex Sharma"
-            className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+            className="aurora-input mt-1.5 block w-full px-3.5 py-2.5 text-sm"
           />
           {fieldErrors.name && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.name}</p>
+            <p className="mt-1 text-xs text-rose-500">{fieldErrors.name}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="register-email"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="block text-xs font-semibold tracking-wide text-aurora-secondary uppercase"
           >
             Email address
           </label>
@@ -136,17 +136,17 @@ export default function RegisterPage() {
             value={form.email}
             onChange={handleChange}
             placeholder="you@example.com"
-            className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+            className="aurora-input mt-1.5 block w-full px-3.5 py-2.5 text-sm"
           />
           {fieldErrors.email && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.email}</p>
+            <p className="mt-1 text-xs text-rose-500">{fieldErrors.email}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="register-password"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="block text-xs font-semibold tracking-wide text-aurora-secondary uppercase"
           >
             Password
           </label>
@@ -160,26 +160,26 @@ export default function RegisterPage() {
               value={form.password}
               onChange={handleChange}
               placeholder="At least 8 characters with letters & numbers"
-              className="block w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+              className="aurora-input block w-full py-2.5 pr-10 pl-3.5 text-sm"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-aurora-muted hover:text-aurora-primary"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
           {fieldErrors.password && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.password}</p>
+            <p className="mt-1 text-xs text-rose-500">{fieldErrors.password}</p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="register-confirm"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+            className="block text-xs font-semibold tracking-wide text-aurora-secondary uppercase"
           >
             Confirm password
           </label>
@@ -192,19 +192,17 @@ export default function RegisterPage() {
             value={form.confirmPassword}
             onChange={handleChange}
             placeholder="Re-enter your password"
-            className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+            className="aurora-input mt-1.5 block w-full px-3.5 py-2.5 text-sm"
           />
           {fieldErrors.confirmPassword && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-              {fieldErrors.confirmPassword}
-            </p>
+            <p className="mt-1 text-xs text-rose-500">{fieldErrors.confirmPassword}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+          className="aurora-btn-primary mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{submitting ? 'Creating account...' : 'Create account'}</span>
@@ -217,11 +215,11 @@ export default function RegisterPage() {
         onError={(msg) => setError(msg)}
       />
 
-      <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+      <p className="mt-6 text-center text-sm text-aurora-muted">
         Already have an account?{' '}
         <Link
           to="/login"
-          className="font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+          className="font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300 dark:hover:text-fuchsia-300"
         >
           Sign in
         </Link>

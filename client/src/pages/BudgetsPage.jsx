@@ -39,23 +39,23 @@ const MONTHS = [
 const STATUS_META = {
   normal: {
     label: 'On Track',
-    bar: 'bg-emerald-500',
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    bar: 'from-indigo-500 via-violet-500 to-cyan-400',
+    badge: 'bg-teal-500/14 text-teal-700 dark:text-teal-300',
   },
   approaching: {
     label: 'Approaching Limit',
-    bar: 'bg-amber-500',
-    badge: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    bar: 'from-amber-400 to-orange-500',
+    badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
   },
   near_limit: {
     label: 'Near Limit',
-    bar: 'bg-orange-500',
-    badge: 'bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
+    bar: 'from-orange-500 to-rose-500',
+    badge: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
   },
   exceeded: {
     label: 'Budget Exceeded',
-    bar: 'bg-rose-500',
-    badge: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+    bar: 'from-rose-500 to-pink-600',
+    badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
   },
 };
 
@@ -80,7 +80,6 @@ export default function BudgetsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Budget Modal
   const dialogRef = useRef(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState(null);
@@ -89,13 +88,11 @@ export default function BudgetsPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Threshold settings
   const [showThresholds, setShowThresholds] = useState(false);
   const [approachingPct, setApproachingPct] = useState(user?.budgetThresholds?.approaching ?? 70);
   const [nearLimitPct, setNearLimitPct] = useState(user?.budgetThresholds?.nearLimit ?? 90);
   const [savingThresholds, setSavingThresholds] = useState(false);
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -141,7 +138,8 @@ export default function BudgetsPage() {
     setEditingBudget(null);
     setFormError('');
     const usedCats = new Set(budgets.map((b) => b.category));
-    const firstUnused = expenseCategories.find((c) => !usedCats.has(c)) || expenseCategories[0] || 'Food & Dining';
+    const firstUnused =
+      expenseCategories.find((c) => !usedCats.has(c)) || expenseCategories[0] || 'Food & Dining';
     setFormCategory(firstUnused);
     setFormLimit('');
     setModalOpen(true);
@@ -230,13 +228,12 @@ export default function BudgetsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-aurora-primary">
             Monthly Budgets
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-aurora-muted">
             Track category spending limits for {MONTHS[month - 1]} {year} ({currency}).
           </p>
         </div>
@@ -246,7 +243,7 @@ export default function BudgetsPage() {
             aria-label="Select month"
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="aurora-input px-3 py-2 text-sm font-medium"
           >
             {MONTHS.map((label, idx) => (
               <option key={label} value={idx + 1}>
@@ -259,7 +256,7 @@ export default function BudgetsPage() {
             aria-label="Select year"
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            className="aurora-input px-3 py-2 text-sm font-medium"
           >
             {yearOptions.map((yr) => (
               <option key={yr} value={yr}>
@@ -271,16 +268,16 @@ export default function BudgetsPage() {
           <button
             type="button"
             onClick={() => setShowThresholds((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="aurora-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4 text-violet-500" />
             <span>Thresholds</span>
           </button>
 
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+            className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Create Budget</span>
@@ -288,14 +285,10 @@ export default function BudgetsPage() {
         </div>
       </div>
 
-      {/* Configurable Warning Thresholds */}
       {showThresholds && (
-        <form
-          onSubmit={handleSaveThresholds}
-          className="flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-        >
+        <form onSubmit={handleSaveThresholds} className="aurora-card flex flex-wrap items-end gap-4 p-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label className="block text-xs font-semibold text-aurora-secondary">
               Approaching Limit (%)
             </label>
             <input
@@ -304,11 +297,11 @@ export default function BudgetsPage() {
               max={95}
               value={approachingPct}
               onChange={(e) => setApproachingPct(e.target.value)}
-              className="mt-1 w-28 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1 w-28 px-3 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+            <label className="block text-xs font-semibold text-aurora-secondary">
               Near Limit (%)
             </label>
             <input
@@ -317,29 +310,28 @@ export default function BudgetsPage() {
               max={99}
               value={nearLimitPct}
               onChange={(e) => setNearLimitPct(e.target.value)}
-              className="mt-1 w-28 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1 w-28 px-3 py-1.5 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={savingThresholds}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            className="aurora-btn-primary rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
           >
             {savingThresholds ? 'Saving...' : 'Save Thresholds'}
           </button>
         </form>
       )}
 
-      {/* In-app Budget Alerts */}
       {alerts.length > 0 && (
         <div className="space-y-2">
           {alerts.map((alert) => (
             <div
               key={alert.budgetId}
-              className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium ${
+              className={`flex items-center gap-2.5 rounded-2xl border-l-4 px-4 py-3 text-sm font-medium ${
                 alert.status === 'exceeded'
-                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200'
-                  : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200'
+                  ? 'border-l-rose-500 bg-rose-500/12 text-rose-800 dark:text-rose-200'
+                  : 'border-l-amber-500 bg-amber-500/12 text-amber-800 dark:text-amber-200'
               }`}
             >
               <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -352,67 +344,73 @@ export default function BudgetsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300"
+          className="rounded-2xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-sm text-rose-700 dark:text-rose-200"
         >
           {error}
         </div>
       )}
 
-      {/* Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Allocated</p>
-          <p className="mt-1.5 text-xl font-semibold text-slate-900 dark:text-white">
+        <div className="aurora-card aurora-card-interactive stagger-1 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Total Allocated
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-aurora-primary">
             {formatMinorCurrency(summary.totalAllocatedMinor, currency)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Spent</p>
-          <p className="mt-1.5 text-xl font-semibold text-rose-600 dark:text-rose-400">
+        <div className="aurora-card aurora-card-interactive stagger-2 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Total Spent
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-rose-600 dark:text-rose-400">
             {formatMinorCurrency(summary.totalSpentMinor, currency)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Remaining</p>
+        <div className="aurora-card aurora-card-interactive stagger-3 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Remaining
+          </p>
           <p
-            className={`mt-1.5 text-xl font-semibold ${
+            className={`font-display tabular-nums mt-2 text-2xl font-bold ${
               summary.totalRemainingMinor >= 0
-                ? 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-teal-600 dark:text-teal-300'
                 : 'text-rose-600 dark:text-rose-400'
             }`}
           >
             {formatMinorCurrency(summary.totalRemainingMinor, currency)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Overall Used</p>
-          <p className="mt-1.5 text-xl font-semibold text-slate-900 dark:text-white">
+        <div className="aurora-card aurora-card-interactive stagger-4 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Overall Used
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-violet-600 dark:text-violet-300">
             {summary.overallPercentage}%
           </p>
         </div>
       </div>
 
-      {/* Budget Cards Grid */}
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-aurora-muted">
+          <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
           <span>Loading budgets...</span>
         </div>
       ) : budgets.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800">
+        <div className="aurora-card flex flex-col items-center justify-center px-6 py-16 text-center">
+          <div className="aurora-panel flex h-14 w-14 items-center justify-center rounded-2xl text-violet-500">
             <PieChart className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+          <h3 className="font-display mt-4 text-base font-bold text-aurora-primary">
             No budgets for {MONTHS[month - 1]} {year}
           </h3>
-          <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 max-w-sm text-sm text-aurora-muted">
             Create monthly spending limits per category to stay ahead of overspending.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="aurora-btn-primary mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Create your first budget</span>
@@ -423,17 +421,14 @@ export default function BudgetsPage() {
           {budgets.map((b) => {
             const meta = STATUS_META[b.status] || STATUS_META.normal;
             return (
-              <div
-                key={b._id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-              >
+              <div key={b._id} className="aurora-card aurora-card-interactive p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-base font-bold text-aurora-primary">
                       {b.category}
                     </h3>
                     <span
-                      className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${meta.badge}`}
+                      className={`mt-1.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${meta.badge}`}
                     >
                       {meta.label} · {b.percentage}%
                     </span>
@@ -442,7 +437,7 @@ export default function BudgetsPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(b)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+                      className="rounded-xl p-1.5 text-aurora-muted hover:bg-violet-500/12 hover:text-violet-600 dark:hover:text-violet-300"
                       aria-label={`Edit ${b.category} budget`}
                     >
                       <Pencil className="h-4 w-4" />
@@ -450,7 +445,7 @@ export default function BudgetsPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(b)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60"
+                      className="rounded-xl p-1.5 text-aurora-muted hover:bg-rose-500/12 hover:text-rose-500"
                       aria-label={`Delete ${b.category} budget`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -458,32 +453,32 @@ export default function BudgetsPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="mt-4 h-3 overflow-hidden rounded-full bg-violet-500/12">
                   <div
-                    className={`h-full rounded-full transition-all ${meta.bar}`}
+                    className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${meta.bar}`}
                     style={{ width: `${Math.min(100, b.percentage)}%` }}
                   />
                 </div>
 
-                <div className="mt-3 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-aurora-muted">
                   <span>
                     Spent:{' '}
-                    <strong className="text-slate-900 dark:text-white">
+                    <strong className="tabular-nums text-aurora-primary">
                       {formatMinorCurrency(b.spentMinor, currency)}
                     </strong>
                   </span>
                   <span>
                     Limit:{' '}
-                    <strong className="text-slate-900 dark:text-white">
+                    <strong className="tabular-nums text-aurora-primary">
                       {formatMinorCurrency(b.monthlyLimitMinor, currency)}
                     </strong>
                   </span>
                   <span
-                    className={
+                    className={`tabular-nums font-semibold ${
                       b.remainingMinor >= 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'font-semibold text-rose-600 dark:text-rose-400'
-                    }
+                        ? 'text-teal-600 dark:text-teal-300'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}
                   >
                     {b.remainingMinor >= 0
                       ? `${formatMinorCurrency(b.remainingMinor, currency)} left`
@@ -496,7 +491,6 @@ export default function BudgetsPage() {
         </div>
       )}
 
-      {/* Create / Edit Budget Modal */}
       {modalOpen && (
         <dialog
           ref={dialogRef}
@@ -507,16 +501,19 @@ export default function BudgetsPage() {
           onClick={(e) => {
             if (e.target === dialogRef.current && !saving) setModalOpen(false);
           }}
-          className="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          className="m-auto w-full max-w-md rounded-3xl p-0"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div
+            className="flex items-center justify-between border-b px-6 py-4"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <h3 className="font-display text-base font-bold text-aurora-primary">
               {editingBudget ? 'Edit Monthly Budget' : 'Create Monthly Budget'}
             </h3>
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="rounded-xl p-1 text-aurora-muted hover:bg-violet-500/10"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -524,21 +521,21 @@ export default function BudgetsPage() {
           </div>
           <form onSubmit={handleSaveBudget} className="space-y-4 p-6">
             {formError && (
-              <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-500/12 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
                 <span>{formError}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Expense Category
               </label>
               <select
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
                 disabled={Boolean(editingBudget)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="aurora-input mt-1.5 block w-full px-3 py-2 text-sm disabled:opacity-60"
               >
                 {expenseCategories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -549,7 +546,7 @@ export default function BudgetsPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Monthly Limit ({currency})
               </label>
               <input
@@ -559,7 +556,7 @@ export default function BudgetsPage() {
                 value={formLimit}
                 onChange={(e) => setFormLimit(e.target.value)}
                 placeholder="e.g. 5000"
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="aurora-input tabular-nums mt-1.5 block w-full px-3.5 py-2 text-sm"
               />
             </div>
 
@@ -567,14 +564,14 @@ export default function BudgetsPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                className="aurora-btn-secondary rounded-xl px-4 py-2 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>{editingBudget ? 'Save Changes' : 'Create Budget'}</span>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { Sparkles } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import TopNav from '../components/TopNav';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +8,7 @@ import { fetchHealthStatus } from '../services/api';
 
 export default function AppLayout() {
   const { user } = useAuth();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [health, setHealth] = useState({ status: 'loading', data: null, error: null });
   const isDemoAccount = user?.email === 'demo@spendwise.app';
@@ -30,19 +32,44 @@ export default function AppLayout() {
   }, [checkHealth]);
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="relative flex min-h-screen overflow-x-clip">
+      {/* Ambient Aurora Mesh Background */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div
+          className="animate-aurora-a absolute -top-28 -left-24 h-[28rem] w-[28rem] rounded-full blur-3xl"
+          style={{ background: 'var(--orb-1)' }}
+        />
+        <div
+          className="animate-aurora-b absolute top-1/3 -right-24 h-[26rem] w-[26rem] rounded-full blur-3xl"
+          style={{ background: 'var(--orb-2)' }}
+        />
+        <div
+          className="animate-aurora-a absolute -bottom-32 left-1/3 h-[24rem] w-[24rem] rounded-full blur-3xl"
+          style={{ background: 'var(--orb-3)', animationDelay: '-8s' }}
+        />
+      </div>
+
+      {/* Floating Glass Sidebar Dock */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* Main Content Workspace */}
+      <div className="flex min-w-0 flex-1 flex-col lg:p-4 lg:pl-3">
         <TopNav onMenuClick={() => setSidebarOpen(true)} health={health} />
 
         {isDemoAccount && (
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
-            Demonstration Mode — You are viewing fictional sample financial data for demo@spendwise.app.
+          <div className="mx-4 mt-3 flex items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/12 px-4 py-2 text-xs font-medium text-amber-800 backdrop-blur-sm dark:text-amber-200 sm:mx-6 lg:mx-0">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span>
+              Demonstration Mode — Exploring 6 months of fictional sample data for{' '}
+              <strong>demo@spendwise.app</strong>
+            </span>
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main
+          key={location.pathname}
+          className="animate-page-enter mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:px-2 lg:pt-5 lg:pb-8"
+        >
           <Outlet context={{ health, refreshHealth: checkHealth }} />
         </main>
       </div>

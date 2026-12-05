@@ -19,8 +19,8 @@ export const NAV_ITEMS = [
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/budgets', label: 'Budgets', icon: PieChart },
   { to: '/goals', label: 'Savings Goals', icon: Target },
-  { to: '/recurring', label: 'Recurring Expenses', icon: Repeat },
-  { to: '/reports', label: 'Reports & Analytics', icon: BarChart3 },
+  { to: '/recurring', label: 'Recurring', icon: Repeat },
+  { to: '/reports', label: 'Reports', icon: BarChart3 },
   { to: '/insights', label: 'AI Insights', icon: Sparkles },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
@@ -46,94 +46,122 @@ export default function Sidebar({ isOpen, onClose }) {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-[#120f29]/60 backdrop-blur-sm transition-opacity lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
 
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#0F172A] text-slate-200 transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
-              <Wallet className="h-5 w-5" />
+      <div className="lg:sticky lg:top-0 lg:h-screen lg:p-4 lg:pr-1">
+        <aside
+          style={{
+            background: 'var(--bg-sidebar)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: 'var(--shadow-card)',
+          }}
+          className={`fixed inset-y-0 left-0 z-40 flex h-full w-68 flex-col border-r backdrop-blur-2xl transition-transform duration-300 ease-out lg:static lg:w-64 lg:translate-x-0 lg:rounded-3xl lg:border ${
+            isOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {/* Brand Header */}
+          <div
+            className="flex h-18 items-center justify-between border-b px-5"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/35">
+                <Wallet className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="font-display block text-base font-bold tracking-tight text-aurora-primary">
+                  SpendWise
+                </span>
+                <span className="block text-[11px] font-medium text-violet-600 dark:text-violet-300">
+                  Aurora Finance
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="block text-base font-semibold tracking-tight text-white">
-                SpendWise
-              </span>
-              <span className="block text-[11px] text-slate-400">Personal Finance</span>
-            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl p-1.5 text-aurora-muted hover:bg-violet-500/10 hover:text-aurora-primary lg:hidden"
+              aria-label="Close navigation menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
-            aria-label="Close navigation menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/25'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
-                }`
-              }
-            >
-              <Icon className="h-4.5 w-4.5 shrink-0" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-
-        {/* User profile & Sign out */}
-        <div className="border-t border-slate-800 p-3">
-          {user && (
-            <div className="flex items-center gap-3 rounded-lg bg-slate-800/60 px-3 py-2.5">
-              {user.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  referrerPolicy="no-referrer"
-                  className="h-8 w-8 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-semibold text-emerald-300">
-                  {initials}
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-white">{user.name}</p>
-                <p className="truncate text-xs text-slate-400">{user.email}</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-700 hover:text-rose-300"
-                title="Sign out"
-                aria-label="Sign out"
+          {/* Navigation Links */}
+          <nav className="flex-1 space-y-1.5 overflow-y-auto px-3.5 py-4" aria-label="Main navigation">
+            <p className="px-3 pb-1 text-[10px] font-semibold tracking-widest text-aurora-muted uppercase">
+              Workspace
+            </p>
+            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `group relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/30'
+                      : 'text-aurora-secondary hover:translate-x-0.5 hover:bg-violet-500/10 hover:text-aurora-primary'
+                  }`
+                }
               >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
-      </aside>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`h-4.5 w-4.5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                        isActive ? 'text-white' : 'text-violet-500 dark:text-violet-300'
+                      }`}
+                    />
+                    <span className="flex-1">{label}</span>
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-xs shadow-cyan-300" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* User Profile & Sign Out */}
+          <div className="border-t p-3.5" style={{ borderColor: 'var(--border-subtle)' }}>
+            {user && (
+              <div className="aurora-panel flex items-center gap-3 px-3 py-2.5">
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-violet-500/40"
+                  />
+                ) : (
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-xs font-bold text-white shadow-sm">
+                    {initials}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-aurora-primary">{user.name}</p>
+                  <p className="truncate text-[11px] text-aurora-muted">{user.email}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-xl p-1.5 text-aurora-muted transition-colors hover:bg-rose-500/15 hover:text-rose-500"
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
     </>
   );
 }

@@ -41,8 +41,8 @@ const PERIOD_OPTIONS = [
 function computeDeltaText(current, previous) {
   if (!previous || previous <= 0) return null;
   const pct = Math.round(((current - previous) / previous) * 100);
-  if (pct === 0) return 'No change vs prev period';
-  return `${pct > 0 ? '+' : ''}${pct}% vs prev period`;
+  if (pct === 0) return 'Unchanged vs prior period';
+  return `${pct > 0 ? '+' : ''}${pct}% vs prior period`;
 }
 
 export default function OverviewPage() {
@@ -137,74 +137,122 @@ export default function OverviewPage() {
   };
   const insights = summaryData?.insights || [];
 
+  const firstName = (user?.name || 'there').split(' ')[0];
+
   return (
     <div className="space-y-6">
-      {/* Header & Period Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Financial Overview
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-            {summaryData?.period?.label
-              ? `Showing live analytics for ${summaryData.period.label}`
-              : `Welcome back, ${user?.name || 'there'}`}
-          </p>
-        </div>
+      {/* Aurora Hero Balance Banner */}
+      <section className="aurora-hero rounded-3xl p-6 text-white sm:p-7">
+        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-cyan-200 ring-1 ring-white/25 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5" />
+                {summaryData?.period?.label || 'Current Month'}
+              </span>
+              <span className="rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-violet-100">
+                {totals.transactionCount} transactions · {currency}
+              </span>
+            </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {availableCurrencies.length > 1 && (
-            <select
-              aria-label="Reporting currency"
-              value={selectedCurrency}
-              onChange={(e) => setSelectedCurrency(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              {availableCurrencies.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
-          )}
+            <p className="mt-4 text-sm font-medium text-violet-100/85">
+              Good to see you, {firstName} — Net Savings
+            </p>
+            <h2 className="font-display tabular-nums mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              {formatMinorCurrency(totals.netSavingsMinor, currency)}
+            </h2>
 
-          <div className="relative flex items-center">
-            <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
-            <select
-              aria-label="Reporting period"
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              {PERIOD_OPTIONS.map((opt) => (
-                <option key={opt.key} value={opt.key}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+              <div className="flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-teal-400/25 text-teal-200">
+                  <ArrowDownLeft className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <span className="block text-[10px] text-violet-200">Income</span>
+                  <span className="font-display tabular-nums font-semibold text-white">
+                    {formatMinorCurrency(totals.totalIncomeMinor, currency)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-400/25 text-rose-200">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <span className="block text-[10px] text-violet-200">Expenses</span>
+                  <span className="font-display tabular-nums font-semibold text-white">
+                    {formatMinorCurrency(totals.totalExpenseMinor, currency)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-xl bg-white/12 px-3 py-2 ring-1 ring-white/15 backdrop-blur-md">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-400/25 text-cyan-200">
+                  <Percent className="h-3.5 w-3.5" />
+                </span>
+                <div>
+                  <span className="block text-[10px] text-violet-200">Savings Rate</span>
+                  <span className="font-display tabular-nums font-semibold text-white">
+                    {totals.totalIncomeMinor > 0 ? `${totals.savingsRate}%` : '—'}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <Link
-            to="/transactions"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Transaction</span>
-          </Link>
+          {/* Right Controls inside Hero */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {availableCurrencies.length > 1 && (
+              <select
+                aria-label="Reporting currency"
+                value={selectedCurrency}
+                onChange={(e) => setSelectedCurrency(e.target.value)}
+                className="rounded-xl border border-white/25 bg-white/15 px-3 py-2.5 text-xs font-semibold text-white backdrop-blur-md focus:outline-none [&>option]:text-slate-900"
+              >
+                {availableCurrencies.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="relative flex items-center">
+              <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-violet-200" />
+              <select
+                aria-label="Reporting period"
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+                className="rounded-xl border border-white/25 bg-white/15 py-2.5 pr-3 pl-9 text-xs font-semibold text-white backdrop-blur-md focus:outline-none [&>option]:text-slate-900"
+              >
+                {PERIOD_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Link
+              to="/transactions"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-violet-900 shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-violet-50 active:scale-95"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Transaction</span>
+            </Link>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Custom Date Range Picker */}
       {period === 'custom' && (
         <form
           onSubmit={handleApplyCustomRange}
-          className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          className="aurora-card flex flex-wrap items-end gap-3 p-4"
         >
           <div>
-            <label
-              htmlFor="dash-start"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
-            >
+            <label htmlFor="dash-start" className="block text-xs font-semibold text-aurora-secondary">
               Start date
             </label>
             <input
@@ -212,14 +260,11 @@ export default function OverviewPage() {
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1 px-3 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label
-              htmlFor="dash-end"
-              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
-            >
+            <label htmlFor="dash-end" className="block text-xs font-semibold text-aurora-secondary">
               End date
             </label>
             <input
@@ -227,12 +272,12 @@ export default function OverviewPage() {
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="mt-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="aurora-input mt-1 px-3 py-1.5 text-sm"
             />
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            className="aurora-btn-primary rounded-xl px-4 py-2 text-sm font-semibold"
           >
             Apply Range
           </button>
@@ -242,121 +287,132 @@ export default function OverviewPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300"
+          className="rounded-2xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-sm text-rose-700 dark:text-rose-200"
         >
           {error}
         </div>
       )}
 
       {loading && !summaryData ? (
-        <div className="flex items-center justify-center gap-2 py-20 text-sm text-slate-500 dark:text-slate-400">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        <div className="flex items-center justify-center gap-2 py-20 text-sm text-aurora-muted">
+          <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
           <span>Loading financial dashboard...</span>
         </div>
       ) : (
         <>
-          {/* 4 Core Summary Cards */}
+          {/* 4 Staggered KPI Cards */}
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card aurora-card-interactive stagger-1 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                <span className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
                   Total Income
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
-                  <ArrowDownLeft className="h-4 w-4" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-600 text-white shadow-md shadow-teal-500/25">
+                  <ArrowDownLeft className="h-4.5 w-4.5" />
                 </div>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <p className="font-display tabular-nums mt-3.5 text-2xl font-bold text-aurora-primary">
                 {formatMinorCurrency(totals.totalIncomeMinor, currency)}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-aurora-muted">
                 {computeDeltaText(totals.totalIncomeMinor, prevTotals.totalIncomeMinor) ||
                   'Recorded income in period'}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card aurora-card-interactive stagger-2 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                <span className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
                   Total Expenses
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
-                  <ArrowUpRight className="h-4 w-4" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-400 to-pink-600 text-white shadow-md shadow-rose-500/25">
+                  <ArrowUpRight className="h-4.5 w-4.5" />
                 </div>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <p className="font-display tabular-nums mt-3.5 text-2xl font-bold text-aurora-primary">
                 {formatMinorCurrency(totals.totalExpenseMinor, currency)}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-aurora-muted">
                 {computeDeltaText(totals.totalExpenseMinor, prevTotals.totalExpenseMinor) ||
                   'Recorded expenses in period'}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card aurora-card-interactive stagger-3 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                <span className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
                   Net Savings
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
-                  <Wallet className="h-4 w-4" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-md shadow-violet-500/25">
+                  <Wallet className="h-4.5 w-4.5" />
                 </div>
               </div>
               <p
-                className={`mt-3 text-2xl font-bold tracking-tight ${
+                className={`font-display tabular-nums mt-3.5 text-2xl font-bold ${
                   totals.netSavingsMinor >= 0
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-teal-600 dark:text-teal-300'
                     : 'text-rose-600 dark:text-rose-400'
                 }`}
               >
                 {formatMinorCurrency(totals.netSavingsMinor, currency)}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Income minus expenses ({totals.transactionCount} transactions)
+              <p className="mt-1 text-xs text-aurora-muted">
+                Across {totals.transactionCount} recorded entries
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card aurora-card-interactive stagger-4 p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                <span className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
                   Savings Rate
                 </span>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
-                  <Percent className="h-4 w-4" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md shadow-amber-500/25">
+                  <Percent className="h-4.5 w-4.5" />
                 </div>
               </div>
-              <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <p className="font-display tabular-nums mt-3.5 text-2xl font-bold text-aurora-primary">
                 {totals.totalIncomeMinor > 0 ? `${totals.savingsRate}%` : '—'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-aurora-muted">
                 {totals.totalIncomeMinor > 0
-                  ? 'Percentage of income saved'
-                  : 'Add income to calculate savings rate'}
+                  ? 'Share of recorded income saved'
+                  : 'Add income to calculate rate'}
               </p>
             </div>
           </section>
 
-          {/* Data-Backed Insights */}
+          {/* Data-Backed Key Observations */}
           {insights.length > 0 && (
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-              <div className="mb-3 flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-500" />
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Key Observations
-                </h3>
+            <section className="aurora-card p-5">
+              <div className="mb-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white">
+                    <Sparkles className="h-3.5 w-3.5" />
+                  </span>
+                  <h3 className="font-display text-sm font-bold text-aurora-primary">
+                    Key Observations
+                  </h3>
+                </div>
+                <Link
+                  to="/insights"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300"
+                >
+                  <span>Ask AI</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
-              <div className="grid gap-2.5 md:grid-cols-2">
+              <div className="grid gap-3 md:grid-cols-2">
                 {insights.map((ins, idx) => (
                   <div
                     key={idx}
-                    className={`rounded-lg border px-3.5 py-2.5 text-sm ${
+                    className={`rounded-xl border-l-4 px-4 py-3 text-sm font-medium ${
                       ins.tone === 'danger'
-                        ? 'border-rose-200 bg-rose-50/70 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200'
+                        ? 'border-l-rose-500 bg-rose-500/10 text-rose-800 dark:text-rose-200'
                         : ins.tone === 'warning'
-                          ? 'border-amber-200 bg-amber-50/70 text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200'
+                          ? 'border-l-amber-500 bg-amber-500/10 text-amber-800 dark:text-amber-200'
                           : ins.tone === 'positive'
-                            ? 'border-emerald-200 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200'
+                            ? 'border-l-teal-500 bg-teal-500/10 text-teal-800 dark:text-teal-200'
+                            : 'border-l-violet-500 bg-violet-500/10 text-aurora-primary'
                     }`}
                   >
                     {ins.text}
@@ -383,17 +439,19 @@ export default function OverviewPage() {
           {/* Lower Detail Widgets */}
           <section className="grid gap-6 lg:grid-cols-2">
             {/* Recent Transactions */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Receipt className="h-4.5 w-4.5 text-slate-400" />
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                    Recent Transactions
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/14 text-violet-600 dark:text-violet-300">
+                    <Receipt className="h-4 w-4" />
+                  </span>
+                  <h3 className="font-display text-base font-bold text-aurora-primary">
+                    Recent Activity
                   </h3>
                 </div>
                 <Link
                   to="/transactions"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300"
                 >
                   <span>View all</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -401,27 +459,29 @@ export default function OverviewPage() {
               </div>
 
               {recentTx.length === 0 ? (
-                <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                <p className="py-8 text-center text-sm text-aurora-muted">
                   No transactions recorded yet.
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                <ul className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
                   {recentTx.map((tx) => {
                     const isIncome = tx.type === 'income';
                     return (
-                      <li key={tx._id} className="flex items-center justify-between py-2.5 text-sm">
+                      <li
+                        key={tx._id}
+                        className="flex items-center justify-between py-3 text-sm"
+                        style={{ borderColor: 'var(--border-subtle)' }}
+                      >
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-slate-900 dark:text-white">
-                            {tx.title}
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="truncate font-semibold text-aurora-primary">{tx.title}</p>
+                          <p className="text-xs text-aurora-muted">
                             {tx.category} · {formatTransactionDate(tx.transactionDate, timezone)}
                           </p>
                         </div>
                         <span
-                          className={`ml-3 shrink-0 font-semibold ${
+                          className={`font-display tabular-nums ml-3 shrink-0 font-bold ${
                             isIncome
-                              ? 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-teal-600 dark:text-teal-300'
                               : 'text-rose-600 dark:text-rose-400'
                           }`}
                         >
@@ -436,17 +496,19 @@ export default function OverviewPage() {
             </div>
 
             {/* Budget Utilisation */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <PieChart className="h-4.5 w-4.5 text-slate-400" />
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-fuchsia-500/14 text-fuchsia-600 dark:text-fuchsia-300">
+                    <PieChart className="h-4 w-4" />
+                  </span>
+                  <h3 className="font-display text-base font-bold text-aurora-primary">
                     Budget Utilisation
                   </h3>
                 </div>
                 <Link
                   to="/budgets"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300"
                 >
                   <span>Manage</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -454,35 +516,33 @@ export default function OverviewPage() {
               </div>
 
               {budgets.items.length === 0 ? (
-                <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                <p className="py-8 text-center text-sm text-aurora-muted">
                   No monthly budgets configured for this month yet.
                 </p>
               ) : (
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   {budgets.items.map((item) => {
-                    const barColor =
+                    const barGrad =
                       item.percentage >= 100
-                        ? 'bg-rose-500'
+                        ? 'from-rose-500 to-pink-600'
                         : item.percentage >= 90
-                          ? 'bg-orange-500'
+                          ? 'from-orange-500 to-rose-500'
                           : item.percentage >= 70
-                            ? 'bg-amber-500'
-                            : 'bg-emerald-500';
+                            ? 'from-amber-400 to-orange-500'
+                            : 'from-indigo-500 via-violet-500 to-cyan-400';
                     return (
                       <div key={item._id}>
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-slate-700 dark:text-slate-300">
-                            {item.category}
-                          </span>
-                          <span className="text-slate-500 dark:text-slate-400">
+                          <span className="font-semibold text-aurora-primary">{item.category}</span>
+                          <span className="tabular-nums text-aurora-muted">
                             {formatMinorCurrency(item.spentMinor, currency)} /{' '}
                             {formatMinorCurrency(item.monthlyLimitMinor, currency)} (
-                            {item.percentage}%)
+                            <strong className="text-aurora-primary">{item.percentage}%</strong>)
                           </span>
                         </div>
-                        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                        <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-violet-500/12">
                           <div
-                            className={`h-full rounded-full ${barColor}`}
+                            className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${barGrad}`}
                             style={{ width: `${Math.min(100, item.percentage)}%` }}
                           />
                         </div>
@@ -494,17 +554,19 @@ export default function OverviewPage() {
             </div>
 
             {/* Savings Goals */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Target className="h-4.5 w-4.5 text-slate-400" />
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/14 text-cyan-600 dark:text-cyan-300">
+                    <Target className="h-4 w-4" />
+                  </span>
+                  <h3 className="font-display text-base font-bold text-aurora-primary">
                     Savings Progress
                   </h3>
                 </div>
                 <Link
                   to="/goals"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300"
                 >
                   <span>View goals</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -512,26 +574,27 @@ export default function OverviewPage() {
               </div>
 
               {savings.goals.length === 0 ? (
-                <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                <p className="py-8 text-center text-sm text-aurora-muted">
                   No savings goals created yet.
                 </p>
               ) : (
-                <div className="space-y-3.5">
+                <div className="space-y-4">
                   {savings.goals.map((goal) => (
                     <div key={goal._id}>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-slate-700 dark:text-slate-300">
-                          {goal.name}
-                        </span>
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="font-semibold text-aurora-primary">{goal.name}</span>
+                        <span className="tabular-nums text-aurora-muted">
                           {formatMinorCurrency(goal.currentAmountMinor, currency)} /{' '}
                           {formatMinorCurrency(goal.targetAmountMinor, currency)} (
-                          {goal.percentage}%)
+                          <strong className="text-teal-600 dark:text-teal-300">
+                            {goal.percentage}%
+                          </strong>
+                          )
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-violet-500/12">
                         <div
-                          className="h-full rounded-full bg-emerald-500"
+                          className="h-full rounded-full bg-gradient-to-r from-teal-400 via-cyan-500 to-indigo-500 transition-all duration-500"
                           style={{ width: `${goal.percentage}%` }}
                         />
                       </div>
@@ -542,51 +605,54 @@ export default function OverviewPage() {
             </div>
 
             {/* Recurring Expense Summary */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div className="aurora-card p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Repeat className="h-4.5 w-4.5 text-slate-400" />
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                    Recurring Expenses
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/14 text-amber-600 dark:text-amber-300">
+                    <Repeat className="h-4 w-4" />
+                  </span>
+                  <h3 className="font-display text-base font-bold text-aurora-primary">
+                    Recurring Commitments
                   </h3>
                 </div>
                 <Link
                   to="/recurring"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-600 hover:text-fuchsia-600 dark:text-violet-300"
                 >
                   <span>Manage</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              <div className="mb-3 rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs dark:bg-slate-800/60">
-                <span className="text-slate-500 dark:text-slate-400">
-                  Estimated monthly commitment ({recurring.activeCount} active):{' '}
+              <div className="aurora-panel mb-3.5 flex items-center justify-between px-4 py-2.5 text-xs">
+                <span className="text-aurora-secondary">
+                  Est. monthly ({recurring.activeCount} active)
                 </span>
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-display tabular-nums text-sm font-bold text-aurora-primary">
                   {formatMinorCurrency(recurring.estimatedMonthlyMinor, currency)}
                 </span>
               </div>
 
               {recurring.upcoming.length === 0 ? (
-                <p className="py-5 text-center text-sm text-slate-500 dark:text-slate-400">
+                <p className="py-5 text-center text-sm text-aurora-muted">
                   No recurring expenses tracked yet.
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                <ul className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
                   {recurring.upcoming.map((item) => (
                     <li
                       key={item._id}
-                      className="flex items-center justify-between py-2 text-sm"
+                      className="flex items-center justify-between py-2.5 text-sm"
+                      style={{ borderColor: 'var(--border-subtle)' }}
                     >
                       <div>
-                        <p className="font-medium text-slate-900 dark:text-white">{item.title}</p>
-                        <p className="text-xs capitalize text-slate-500 dark:text-slate-400">
+                        <p className="font-semibold text-aurora-primary">{item.title}</p>
+                        <p className="text-xs capitalize text-aurora-muted">
                           {item.frequency} · Next:{' '}
                           {formatTransactionDate(item.nextExpectedDate, timezone)}
                         </p>
                       </div>
-                      <span className="font-semibold text-slate-900 dark:text-white">
+                      <span className="font-display tabular-nums font-bold text-aurora-primary">
                         {formatMinorCurrency(item.amountMinor, currency)}
                       </span>
                     </li>

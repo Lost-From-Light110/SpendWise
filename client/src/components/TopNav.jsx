@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom';
-import { Menu, Moon, Sun, CircleDot } from 'lucide-react';
+import { Menu, Moon, Sun, Wifi, WifiOff } from 'lucide-react';
 import { NAV_ITEMS } from './Sidebar';
 import { useTheme } from '../context/ThemeContext';
 
@@ -15,71 +15,99 @@ export default function TopNav({ onMenuClick, health }) {
   const apiOnline = health?.status === 'online';
   const dbConnected = health?.data?.database?.connected;
 
+  const todayLabel = new Intl.DateTimeFormat('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date());
+
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90 sm:px-6">
+    <header
+      style={{
+        background: 'var(--bg-topbar)',
+        borderColor: 'var(--border-subtle)',
+        boxShadow: 'var(--shadow-card)',
+      }}
+      className="sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 backdrop-blur-2xl sm:px-6 lg:top-4 lg:rounded-2xl lg:border"
+    >
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={onMenuClick}
-          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
+          className="rounded-xl p-2 text-aurora-secondary hover:bg-violet-500/10 hover:text-aurora-primary lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
+        <div className="flex items-center gap-3">
+          <h1 className="font-display text-lg font-bold tracking-tight text-aurora-primary sm:text-xl">
             {currentNav.label}
           </h1>
+          <span className="hidden rounded-full bg-violet-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300 sm:inline-block">
+            {todayLabel}
+          </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        {/* Live backend connectivity pill */}
+      <div className="flex items-center gap-2.5">
+        {/* Live status badge */}
         <div
-          className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:flex"
+          className="aurora-panel hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-aurora-secondary sm:flex"
           title={
             apiOnline
               ? `API Online | MongoDB: ${dbConnected ? 'Connected' : 'Not Connected'}`
               : 'Checking API connection...'
           }
         >
-          <CircleDot
-            className={`h-3.5 w-3.5 ${
-              apiOnline
-                ? dbConnected
-                  ? 'text-emerald-500'
-                  : 'text-amber-500'
-                : 'text-rose-500'
-            }`}
-          />
+          {apiOnline ? (
+            <span className="relative flex h-2 w-2">
+              <span
+                className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
+                  dbConnected ? 'bg-teal-400' : 'bg-amber-400'
+                }`}
+              />
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${
+                  dbConnected ? 'bg-teal-500' : 'bg-amber-500'
+                }`}
+              />
+            </span>
+          ) : (
+            <WifiOff className="h-3.5 w-3.5 text-rose-500" />
+          )}
           <span>
             {apiOnline
               ? dbConnected
-                ? 'API & DB Connected'
-                : 'API Online · DB Pending'
+                ? 'Live Sync'
+                : 'DB Pending'
               : health?.status === 'loading'
                 ? 'Connecting...'
-                : 'API Offline'}
+                : 'Offline'}
           </span>
+          {apiOnline && <Wifi className="h-3 w-3 text-teal-500" />}
         </div>
 
-        {/* Light / Dark mode toggle */}
+        {/* Sleek Theme Switcher Pill */}
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          className="aurora-btn-secondary group flex h-9 items-center gap-2 rounded-xl px-3 text-xs font-semibold"
           aria-label={
             resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
           }
-          title={
-            resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
-          }
+          title={resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
         >
           {resolvedTheme === 'dark' ? (
-            <Sun className="h-4.5 w-4.5" />
+            <>
+              <Sun className="h-4 w-4 text-amber-300 transition-transform duration-300 group-hover:rotate-45" />
+              <span className="hidden sm:inline">Light</span>
+            </>
           ) : (
-            <Moon className="h-4.5 w-4.5" />
+            <>
+              <Moon className="h-4 w-4 text-violet-600 transition-transform duration-300 group-hover:-rotate-12" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
           )}
         </button>
       </div>

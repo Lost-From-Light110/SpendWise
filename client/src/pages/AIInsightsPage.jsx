@@ -42,7 +42,6 @@ export default function AIInsightsPage() {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
 
-  // Q&A assistant state
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
   const [conversation, setConversation] = useState([]);
@@ -104,13 +103,12 @@ export default function AIInsightsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-aurora-primary">
             AI Financial Insights
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-aurora-muted">
             Plain-English summaries, anomaly detection, and Q&amp;A grounded in your verified{' '}
             {currency} records.
           </p>
@@ -118,12 +116,12 @@ export default function AIInsightsPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex items-center">
-            <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
+            <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-violet-500" />
             <select
               aria-label="Analysis period"
               value={period}
               onChange={(e) => setPeriod(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="aurora-input py-2 pr-3 pl-9 text-sm font-medium"
             >
               {PERIODS.map((p) => (
                 <option key={p.key} value={p.key}>
@@ -137,7 +135,7 @@ export default function AIInsightsPage() {
             type="button"
             disabled={generating}
             onClick={handleGenerateInsights}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 dark:bg-emerald-500 dark:text-slate-950"
+            className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
           >
             {generating ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -152,23 +150,23 @@ export default function AIInsightsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300"
+          className="rounded-2xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-sm text-rose-700 dark:text-rose-200"
         >
           {error}
         </div>
       )}
 
       {/* Structured Financial Summary Card */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <section className="aurora-card p-6">
         {!insight ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 text-white shadow-lg shadow-violet-500/35">
               <Sparkles className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="font-display mt-4 text-base font-bold text-aurora-primary">
               Generate your financial summary
             </h3>
-            <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-md text-sm text-aurora-muted">
               Click <strong>Generate Insights</strong> to analyse spending patterns, category shifts,
               budget usage, and recurring commitments for the selected period.
             </p>
@@ -176,43 +174,41 @@ export default function AIInsightsPage() {
         ) : (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4.5 w-4.5 text-emerald-500" />
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                  Summary — {typeof insight.period === 'string' ? insight.period : insight.period?.label}
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <h3 className="font-display text-base font-bold text-aurora-primary">
+                  Summary —{' '}
+                  {typeof insight.period === 'string' ? insight.period : insight.period?.label}
                 </h3>
               </div>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-full bg-violet-500/14 px-3 py-1 text-xs font-bold text-violet-700 dark:text-violet-300">
                 {insight.source === 'gemini' ? 'Powered by Gemini AI' : 'Rule-Based Analysis'}
               </span>
             </div>
 
-            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {insight.summary}
-            </p>
+            <p className="text-sm leading-relaxed text-aurora-secondary">{insight.summary}</p>
 
             {insight.observations?.length > 0 && (
               <div>
-                <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-                  <TrendingUp className="h-3.5 w-3.5" />
+                <h4 className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wider text-aurora-muted uppercase">
+                  <TrendingUp className="h-3.5 w-3.5 text-violet-500" />
                   <span>Key Observations</span>
                 </h4>
                 <div className="grid gap-3 md:grid-cols-2">
                   {insight.observations.map((obs, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
-                    >
+                    <div key={idx} className="aurora-panel p-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                        <span className="font-display text-xs font-bold text-aurora-primary">
                           {obs.category}
                         </span>
                         {obs.changePercentage !== 0 && obs.changePercentage !== undefined && (
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                               obs.changePercentage > 0
-                                ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                                ? 'bg-amber-500/16 text-amber-700 dark:text-amber-300'
+                                : 'bg-teal-500/16 text-teal-700 dark:text-teal-300'
                             }`}
                           >
                             {obs.changePercentage > 0 ? '+' : ''}
@@ -220,7 +216,7 @@ export default function AIInsightsPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      <p className="mt-1.5 text-xs leading-relaxed text-aurora-secondary">
                         {obs.description}
                       </p>
                     </div>
@@ -231,17 +227,17 @@ export default function AIInsightsPage() {
 
             {insight.recommendations?.length > 0 && (
               <div>
-                <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-                  <Lightbulb className="h-3.5 w-3.5" />
+                <h4 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold tracking-wider text-aurora-muted uppercase">
+                  <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
                   <span>Suggestions</span>
                 </h4>
-                <ul className="space-y-1.5">
+                <ul className="space-y-2">
                   {insight.recommendations.map((rec, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300"
+                      className="flex items-start gap-2.5 text-sm text-aurora-secondary"
                     >
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500" />
                       <span>{rec}</span>
                     </li>
                   ))}
@@ -253,19 +249,21 @@ export default function AIInsightsPage() {
       </section>
 
       {/* Natural-Language Finance Assistant */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="h-4.5 w-4.5 text-emerald-500" />
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-            Ask SpendWise About Your Spending
-          </h3>
+      <section className="aurora-card p-6">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white">
+            <MessageSquare className="h-4 w-4" />
+          </span>
+          <div>
+            <h3 className="font-display text-base font-bold text-aurora-primary">
+              Ask SpendWise About Your Spending
+            </h3>
+            <p className="text-xs text-aurora-muted">
+              Every figure is computed by the backend from MongoDB before Gemini explains it.
+            </p>
+          </div>
         </div>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Every figure is computed by the backend directly from your database records before the AI
-          explains it.
-        </p>
 
-        {/* Quick prompts */}
         <div className="mt-4 flex flex-wrap gap-2">
           {SUGGESTED_QUESTIONS.map((q) => (
             <button
@@ -273,39 +271,41 @@ export default function AIInsightsPage() {
               type="button"
               disabled={asking}
               onClick={() => handleAsk(q)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
+              className="aurora-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-semibold hover:border-violet-500 hover:text-violet-600 disabled:opacity-50 dark:hover:text-violet-300"
             >
               {q}
             </button>
           ))}
         </div>
 
-        {/* Conversation Thread */}
         {conversation.length > 0 && (
-          <div className="mt-5 space-y-4 border-t border-slate-100 pt-5 dark:border-slate-800">
+          <div
+            className="mt-5 space-y-4 border-t pt-5"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
             {conversation.map((turn) => (
-              <div key={turn.id} className="space-y-2">
+              <div key={turn.id} className="animate-page-enter space-y-2.5">
                 <div className="flex justify-end">
-                  <div className="max-w-lg rounded-2xl rounded-br-sm bg-slate-900 px-4 py-2.5 text-sm text-white dark:bg-emerald-600 dark:text-slate-950">
+                  <div className="max-w-lg rounded-2xl rounded-br-sm bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white shadow-md shadow-violet-600/25">
                     {turn.question}
                   </div>
                 </div>
                 <div className="flex justify-start">
-                  <div className="max-w-2xl rounded-2xl rounded-bl-sm border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-200">
+                  <div className="aurora-panel max-w-2xl rounded-2xl rounded-bl-sm px-4 py-3.5 text-sm text-aurora-primary">
                     <p className="leading-relaxed">{turn.answer}</p>
                     {turn.supportingFacts.length > 0 && (
-                      <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                      <ul className="mt-3 flex flex-wrap gap-1.5">
                         {turn.supportingFacts.map((fact, idx) => (
                           <li
                             key={idx}
-                            className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
+                            className="rounded-lg bg-violet-500/12 px-2.5 py-1 text-[11px] font-semibold text-violet-800 dark:text-violet-200"
                           >
                             {fact}
                           </li>
                         ))}
                       </ul>
                     )}
-                    <p className="mt-2 text-[11px] text-slate-400">
+                    <p className="mt-2 text-[11px] text-aurora-muted">
                       {turn.periodLabel} ·{' '}
                       {turn.source === 'gemini' ? 'Gemini AI' : 'Rule-based fallback'}
                     </p>
@@ -316,7 +316,6 @@ export default function AIInsightsPage() {
           </div>
         )}
 
-        {/* Input Form */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -329,12 +328,12 @@ export default function AIInsightsPage() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a question like: How much did I spend on food?"
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            className="aurora-input flex-1 px-4 py-2.5 text-sm"
           />
           <button
             type="submit"
             disabled={asking || question.trim().length < 3}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950"
+            className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
           >
             {asking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span>Ask</span>
@@ -342,24 +341,21 @@ export default function AIInsightsPage() {
         </form>
       </section>
 
-      {/* Privacy & Disclaimer Notice */}
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
-          <ShieldCheck className="mt-0.5 h-4.5 w-4.5 shrink-0 text-emerald-500" />
+        <div className="aurora-card flex items-start gap-3 p-4 text-xs text-aurora-muted">
+          <ShieldCheck className="mt-0.5 h-4.5 w-4.5 shrink-0 text-teal-500" />
           <div>
-            <p className="font-semibold text-slate-800 dark:text-slate-200">AI Privacy Controls</p>
+            <p className="font-semibold text-aurora-primary">AI Privacy Controls</p>
             <p className="mt-0.5">
               SpendWise sends only aggregated, anonymised category totals to Gemini with server-side
               storage disabled. Passwords, tokens, and raw bank statements are never shared.
             </p>
           </div>
         </div>
-        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
-          <Info className="mt-0.5 h-4.5 w-4.5 shrink-0 text-slate-400" />
+        <div className="aurora-card flex items-start gap-3 p-4 text-xs text-aurora-muted">
+          <Info className="mt-0.5 h-4.5 w-4.5 shrink-0 text-violet-500" />
           <div>
-            <p className="font-semibold text-slate-800 dark:text-slate-200">
-              Informational Disclaimer
-            </p>
+            <p className="font-semibold text-aurora-primary">Informational Disclaimer</p>
             <p className="mt-0.5">
               SpendWise is a personal finance tracking and informational tool. It does not provide
               professional investment, tax, or financial advice.

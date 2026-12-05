@@ -32,7 +32,6 @@ export default function SavingsGoalsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Create / Edit Goal modal
   const goalDialogRef = useRef(null);
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState(null);
@@ -46,13 +45,11 @@ export default function SavingsGoalsPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Quick Progress modal
   const progressDialogRef = useRef(null);
   const [progressGoal, setProgressGoal] = useState(null);
   const [addAmount, setAddAmount] = useState('');
   const [updatingProgress, setUpdatingProgress] = useState(false);
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -199,21 +196,20 @@ export default function SavingsGoalsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-aurora-primary">
             Savings Goals
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
-            Define personal savings targets and track your progress manually.
+          <p className="mt-0.5 text-sm text-aurora-muted">
+            Define personal milestones and track your savings progress manually.
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-slate-950"
+          className="aurora-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold"
         >
           <Plus className="h-4 w-4" />
           <span>New Goal</span>
@@ -223,62 +219,68 @@ export default function SavingsGoalsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300"
+          className="rounded-2xl border border-rose-400/40 bg-rose-500/12 px-4 py-3 text-sm text-rose-700 dark:text-rose-200"
         >
           {error}
         </div>
       )}
 
-      {/* Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Saved</p>
-          <p className="mt-1.5 text-xl font-semibold text-emerald-600 dark:text-emerald-400">
+        <div className="aurora-card aurora-card-interactive stagger-1 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Total Saved
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-teal-600 dark:text-teal-300">
             {formatMinorCurrency(summary.totalSavedMinor, currency)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Target</p>
-          <p className="mt-1.5 text-xl font-semibold text-slate-900 dark:text-white">
+        <div className="aurora-card aurora-card-interactive stagger-2 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Total Target
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-aurora-primary">
             {formatMinorCurrency(summary.totalTargetMinor, currency)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Overall Progress</p>
-          <p className="mt-1.5 text-xl font-semibold text-slate-900 dark:text-white">
+        <div className="aurora-card aurora-card-interactive stagger-3 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Overall Progress
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-violet-600 dark:text-violet-300">
             {summary.overallPercentage}%
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Completed Goals</p>
-          <p className="mt-1.5 text-xl font-semibold text-slate-900 dark:text-white">
+        <div className="aurora-card aurora-card-interactive stagger-4 p-5">
+          <p className="text-xs font-semibold tracking-wider text-aurora-muted uppercase">
+            Completed Goals
+          </p>
+          <p className="font-display tabular-nums mt-2 text-2xl font-bold text-aurora-primary">
             {summary.completedCount} / {summary.goalCount}
           </p>
         </div>
       </div>
 
-      {/* Goal Cards */}
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-          <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-aurora-muted">
+          <Loader2 className="h-5 w-5 animate-spin text-violet-500" />
           <span>Loading savings goals...</span>
         </div>
       ) : goals.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800">
+        <div className="aurora-card flex flex-col items-center justify-center px-6 py-16 text-center">
+          <div className="aurora-panel flex h-14 w-14 items-center justify-center rounded-2xl text-violet-500">
             <Target className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+          <h3 className="font-display mt-4 text-base font-bold text-aurora-primary">
             No savings goals yet
           </h3>
-          <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 max-w-sm text-sm text-aurora-muted">
             Set targets like an emergency fund, new laptop, or vacation and update your progress as
             you save.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="aurora-btn-primary mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
           >
             <Plus className="h-4 w-4" />
             <span>Create your first goal</span>
@@ -289,16 +291,16 @@ export default function SavingsGoalsPage() {
           {goals.map((goal) => (
             <div
               key={goal._id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+              className="aurora-card aurora-card-interactive flex flex-col justify-between p-5"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    <h3 className="font-display text-base font-bold text-aurora-primary">
                       {goal.name}
                     </h3>
                     {goal.description && (
-                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 line-clamp-2 text-xs text-aurora-muted">
                         {goal.description}
                       </p>
                     )}
@@ -307,7 +309,7 @@ export default function SavingsGoalsPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(goal)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+                      className="rounded-xl p-1.5 text-aurora-muted hover:bg-violet-500/12 hover:text-violet-600 dark:hover:text-violet-300"
                       aria-label={`Edit ${goal.name}`}
                     >
                       <Pencil className="h-4 w-4" />
@@ -315,7 +317,7 @@ export default function SavingsGoalsPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(goal)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60"
+                      className="rounded-xl p-1.5 text-aurora-muted hover:bg-rose-500/12 hover:text-rose-500"
                       aria-label={`Delete ${goal.name}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -325,37 +327,46 @@ export default function SavingsGoalsPage() {
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="tabular-nums font-bold text-teal-600 dark:text-teal-300">
                       {formatMinorCurrency(goal.currentAmountMinor, currency)} saved
                     </span>
-                    <span className="font-medium text-slate-600 dark:text-slate-300">
+                    <span className="font-display tabular-nums font-bold text-violet-600 dark:text-violet-300">
                       {goal.progressPercentage}%
                     </span>
                   </div>
-                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div className="mt-2 h-3 overflow-hidden rounded-full bg-violet-500/12">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${
+                        goal.isCompleted
+                          ? 'from-teal-400 to-emerald-500'
+                          : 'from-indigo-500 via-violet-500 to-cyan-400'
+                      }`}
                       style={{ width: `${goal.progressPercentage}%` }}
                     />
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                    <span>Target: {formatMinorCurrency(goal.targetAmountMinor, currency)}</span>
-                    <span>
+                  <div className="mt-2.5 flex items-center justify-between text-xs text-aurora-muted">
+                    <span className="tabular-nums">
+                      Target: {formatMinorCurrency(goal.targetAmountMinor, currency)}
+                    </span>
+                    <span className="tabular-nums">
                       {goal.isCompleted
                         ? 'Goal reached!'
-                        : `${formatMinorCurrency(goal.remainingMinor, currency)} remaining`}
+                        : `${formatMinorCurrency(goal.remainingMinor, currency)} left`}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs dark:border-slate-800">
-                <span className="text-slate-500 dark:text-slate-400">
+              <div
+                className="mt-5 flex items-center justify-between border-t pt-3.5 text-xs"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
+                <span className="text-aurora-muted">
                   Due {formatTransactionDate(goal.targetDate, timezone)}
                 </span>
 
                 {goal.isCompleted ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/14 px-2.5 py-1 font-bold text-teal-700 dark:text-teal-300">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Completed
                   </span>
@@ -366,9 +377,9 @@ export default function SavingsGoalsPage() {
                       setProgressGoal(goal);
                       setAddAmount('');
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-emerald-500/15 dark:hover:text-emerald-300"
+                    className="aurora-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-semibold"
                   >
-                    <PiggyBank className="h-3.5 w-3.5" />
+                    <PiggyBank className="h-3.5 w-3.5 text-violet-500" />
                     <span>Add Progress</span>
                   </button>
                 )}
@@ -378,7 +389,6 @@ export default function SavingsGoalsPage() {
         </div>
       )}
 
-      {/* Create / Edit Goal Modal */}
       {goalModalOpen && (
         <dialog
           ref={goalDialogRef}
@@ -389,16 +399,19 @@ export default function SavingsGoalsPage() {
           onClick={(e) => {
             if (e.target === goalDialogRef.current && !saving) setGoalModalOpen(false);
           }}
-          className="m-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          className="m-auto w-full max-w-md rounded-3xl p-0"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div
+            className="flex items-center justify-between border-b px-6 py-4"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <h3 className="font-display text-base font-bold text-aurora-primary">
               {editingGoal ? 'Edit Savings Goal' : 'Create Savings Goal'}
             </h3>
             <button
               type="button"
               onClick={() => setGoalModalOpen(false)}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="rounded-xl p-1 text-aurora-muted hover:bg-violet-500/10"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -407,14 +420,14 @@ export default function SavingsGoalsPage() {
 
           <form onSubmit={handleSaveGoal} className="space-y-4 p-6">
             {formError && (
-              <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-xl border border-rose-400/40 bg-rose-500/12 px-3 py-2 text-xs text-rose-700 dark:text-rose-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
                 <span>{formError}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Goal Name *
               </label>
               <input
@@ -423,14 +436,14 @@ export default function SavingsGoalsPage() {
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                 placeholder="e.g. Emergency Fund"
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                  Target Amount ({currency}) *
+                <label className="block text-xs font-semibold text-aurora-secondary uppercase">
+                  Target ({currency}) *
                 </label>
                 <input
                   type="text"
@@ -439,12 +452,12 @@ export default function SavingsGoalsPage() {
                   value={form.targetAmount}
                   onChange={(e) => setForm((p) => ({ ...p, targetAmount: e.target.value }))}
                   placeholder="100000"
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="aurora-input tabular-nums mt-1.5 block w-full px-3.5 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                   Saved So Far ({currency})
                 </label>
                 <input
@@ -453,13 +466,13 @@ export default function SavingsGoalsPage() {
                   value={form.currentAmount}
                   onChange={(e) => setForm((p) => ({ ...p, currentAmount: e.target.value }))}
                   placeholder="0"
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  className="aurora-input tabular-nums mt-1.5 block w-full px-3.5 py-2 text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Target Date *
               </label>
               <input
@@ -467,12 +480,12 @@ export default function SavingsGoalsPage() {
                 required
                 value={form.targetDate}
                 onChange={(e) => setForm((p) => ({ ...p, targetDate: e.target.value }))}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Description
               </label>
               <textarea
@@ -480,7 +493,7 @@ export default function SavingsGoalsPage() {
                 value={form.description}
                 onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
                 placeholder="Optional note about this goal..."
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="aurora-input mt-1.5 block w-full px-3.5 py-2 text-sm"
               />
             </div>
 
@@ -488,14 +501,14 @@ export default function SavingsGoalsPage() {
               <button
                 type="button"
                 onClick={() => setGoalModalOpen(false)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                className="aurora-btn-secondary rounded-xl px-4 py-2 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>{editingGoal ? 'Save Changes' : 'Create Goal'}</span>
@@ -505,7 +518,6 @@ export default function SavingsGoalsPage() {
         </dialog>
       )}
 
-      {/* Quick Progress Update Modal */}
       {progressGoal && (
         <dialog
           ref={progressDialogRef}
@@ -516,27 +528,30 @@ export default function SavingsGoalsPage() {
           onClick={(e) => {
             if (e.target === progressDialogRef.current && !updatingProgress) setProgressGoal(null);
           }}
-          className="m-auto w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          className="m-auto w-full max-w-sm rounded-3xl p-0"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+          <div
+            className="flex items-center justify-between border-b px-5 py-4"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <h3 className="font-display text-base font-bold text-aurora-primary">
               Add Progress — {progressGoal.name}
             </h3>
             <button
               type="button"
               onClick={() => setProgressGoal(null)}
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="rounded-xl p-1 text-aurora-muted hover:bg-violet-500/10"
             >
               <X className="h-4.5 w-4.5" />
             </button>
           </div>
           <form onSubmit={handleAddProgress} className="space-y-4 p-5">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-aurora-muted">
               Record a manual savings contribution toward this goal. SpendWise does not move money
               automatically.
             </p>
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-xs font-semibold text-aurora-secondary uppercase">
                 Amount to Add ({currency})
               </label>
               <input
@@ -546,24 +561,24 @@ export default function SavingsGoalsPage() {
                 value={addAmount}
                 onChange={(e) => setAddAmount(e.target.value)}
                 placeholder="e.g. 5000"
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="aurora-input tabular-nums mt-1.5 block w-full px-3.5 py-2 text-sm"
               />
             </div>
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setProgressGoal(null)}
-                className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                className="aurora-btn-secondary rounded-xl px-3.5 py-2 text-sm font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={updatingProgress}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="aurora-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-60"
               >
                 {updatingProgress && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>Update Saved Amount</span>
+                <span>Update Saved</span>
               </button>
             </div>
           </form>

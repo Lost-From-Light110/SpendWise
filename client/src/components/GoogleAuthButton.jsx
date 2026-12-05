@@ -15,11 +15,14 @@ export default function GoogleAuthButton({ onSuccess, onError, text = 'continue_
   return (
     <div className="mt-5">
       <div className="relative flex items-center justify-center">
-        <div className="w-full border-t border-slate-200 dark:border-slate-800" />
-        <span className="bg-white px-3 text-xs font-medium text-slate-400 dark:bg-slate-900">
+        <div className="w-full border-t" style={{ borderColor: 'var(--border-subtle)' }} />
+        <span
+          className="px-3 text-xs font-medium text-aurora-muted"
+          style={{ background: 'var(--bg-surface-solid)' }}
+        >
           or
         </span>
-        <div className="w-full border-t border-slate-200 dark:border-slate-800" />
+        <div className="w-full border-t" style={{ borderColor: 'var(--border-subtle)' }} />
       </div>
 
       <div className="mt-4 flex justify-center">
@@ -43,9 +46,9 @@ export default function GoogleAuthButton({ onSuccess, onError, text = 'continue_
           }}
           theme={resolvedTheme === 'dark' ? 'filled_black' : 'outline'}
           size="large"
-          shape="rectangular"
+          shape="pill"
           text={text}
-          width="360"
+          width="340"
         />
       </div>
     </div>
