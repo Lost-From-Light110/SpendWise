@@ -13,17 +13,18 @@ app.set('trust proxy', 1);
 
 const allowedOrigins = env.clientUrl
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      const normalized = origin ? origin.replace(/\/+$/, '') : '';
+      if (!origin || allowedOrigins.includes(normalized)) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
+      return callback(null, false);
     },
     credentials: true,
   })
